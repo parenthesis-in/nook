@@ -131,6 +131,8 @@ export interface CoreSlice {
   resetBalanceOverride: () => Promise<void>;
   toggleWidgetVisible: (id: WidgetId) => Promise<void>;
   setWidgetRail: (id: WidgetId, rail: 'left' | 'right') => Promise<void>;
+  /** Move a widget to a rail at a specific position (index counts the other widgets on that rail). */
+  moveWidgetTo: (id: WidgetId, rail: 'left' | 'right', index: number) => Promise<void>;
   moveWidgetOrder: (id: WidgetId, dir: -1 | 1) => Promise<void>;
 }
 

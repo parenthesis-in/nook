@@ -360,3 +360,60 @@
     opacity: 0.72;
   }
 }
+
+/* ---------------------- Draggable widgets & dock links -------------------- */
+
+.rail-drop-line {
+  flex: none;
+  height: 3px;
+  margin: 1px 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-deep), var(--accent-soft), var(--accent-deep));
+  box-shadow: 0 0 14px var(--accent-35);
+  pointer-events: none;
+  animation: dropLineIn 0.16s var(--ease) both;
+}
+@keyframes dropLineIn {
+  from {
+    opacity: 0;
+    transform: scaleX(0.55);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+.rail-drop-line.is-end {
+  margin-bottom: 2px;
+}
+
+.dock-item[draggable='true'] {
+  cursor: grab;
+}
+.dock-item[draggable='true']:active {
+  cursor: grabbing;
+}
+.dock-item.is-dragging {
+  opacity: 0.35;
+  transform: scale(0.96);
+}
+.dock-item.is-drop-before::before,
+.dock-item.is-drop-after::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 2.5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  box-shadow: 0 0 10px var(--accent-35);
+  pointer-events: none;
+  z-index: 2;
+  animation: fadeIn 0.12s ease;
+}
+.dock-item.is-drop-before::before {
+  left: -2.5px;
+}
+.dock-item.is-drop-after::before {
+  right: -2.5px;
+}

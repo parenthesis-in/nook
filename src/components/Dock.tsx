@@ -45,6 +45,8 @@ export function Dock() {
   const addRef = useRef<HTMLButtonElement>(null);
   const [folderOpen, setFolderOpen] = useState<string | null>(null);
   const folderRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [dragLinkId, setDragLinkId] = useState<number | null>(null);
+  const [linkDrop, setLinkDrop] = useState<{ id: number; after: boolean } | null>(null);
 
   const links = useMemo(() => [...quickLinks].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id), [quickLinks]);
   const loose = links.filter((l) => !l.folder);
@@ -60,6 +62,29 @@ export function Dock() {
   }, [links]);
 
   if (!showDock) return null;
+
+  const finishLinkDrag = () => {
+    setDragLinkId(null);
+    setLinkDrop(null);
+  };
+
+  const handleLooseDrop = async (target?: { id: number; after: boolean }) => {
+    const sourceId = dragLinkId;
+    const drop = target ?? linkDrop;
+    finishLinkDrag();
+    if (!sourceId || !drop || drop.id === sourceId) return;
+    const looseIds = loose.map((l) => l.id);
+    const from = looseIds.indexOf(sourceId);
+    if (from < 0) return;
+    looseIds.splice(from, 1);
+    const targetPos = looseIds.indexOf(drop.id);
+    if (targetPos < 0) return;
+    looseIds.splice(targetPos + (drop.after ? 1 : 0), 0, sourceId);
+    // Keep folder-assigned links in their existing order slots; only the loose links move.
+    const queue = [...looseIds];
+    const fullOrder = links.map((l) => (l.folder ? l.id : (queue.shift() as number)));
+    await reorderQuickLinks(fullOrder);
+  };
 
   const tools: DockTool[] = [
     { id: 'focus', label: 'Focus mode', icon: <Maximize2 />, action: () => setFocusOverlay(true) },
@@ -82,7 +107,39 @@ export function Dock() {
     <div className="dock-wrap">
       <nav className={`dock glass-strong ${showLabels ? 'has-labels' : ''}`} aria-label="Dock">
         {loose.map((link) => (
-          <DockLinkButton key={link.id} link={link} showLabels={showLabels} onOpen={() => void openUrl(link.url)} />
+          <DockLinkButton
+            key={link.id}
+            link={link}
+            showLabels={showLabels}
+            onOpen={() => void openUrl(link.url)}
+            dragging={dragLinkId === link.id}
+            dropPosition={
+              dragLinkId != null && dragLinkId !== link.id && linkDrop?.id === link.id
+                ? linkDrop.after
+                  ? 'after'
+                  : 'before'
+                : null
+            }
+            onDragStart={() => {
+              setDragLinkId(link.id);
+              setLinkDrop(null);
+            }}
+            onDragOver={(event) => {
+              if (dragLinkId == null || dragLinkId === link.id) return;
+              event.preventDefault();
+              event.dataTransfer.dropEffect = 'move';
+              const rect = event.currentTarget.getBoundingClientRect();
+              const after = event.clientY > rect.top + rect.height / 2;
+              setLinkDrop((prev) => (prev && prev.id === link.id && prev.after === after ? prev : { id: link.id, after }));
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              const rect = event.currentTarget.getBoundingClientRect();
+              const after = event.clientY > rect.top + rect.height / 2;
+              void handleLooseDrop({ id: link.id, after });
+            }}
+            onDragEnd={finishLinkDrag}
+          />
         ))}
         {folders.map(([folder, items]) => (
           <button
@@ -197,14 +254,46 @@ export function Dock() {
   );
 }
 
-function DockLinkButton({ link, showLabels, onOpen }: { link: QuickLink; showLabels: boolean; onOpen: () => void }) {
+function DockLinkButton({
+  link,
+  showLabels,
+  onOpen,
+  dragging,
+  dropPosition,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
+}: {
+  link: QuickLink;
+  showLabels: boolean;
+  onOpen: () => void;
+  dragging: boolean;
+  dropPosition: 'before' | 'after' | null;
+  onDragStart: () => void;
+  onDragOver: (event: DragEvent<HTMLButtonElement>) => void;
+  onDrop: (event: DragEvent<HTMLButtonElement>) => void;
+  onDragEnd: () => void;
+}) {
   const hasIcon = link.icon && /^(https?:|data:image\/)/.test(link.icon);
   return (
     <button
       type="button"
-      className="dock-item"
+      className={`dock-item ${dragging ? 'is-dragging' : ''} ${dropPosition === 'before' ? 'is-drop-before' : ''} ${
+        dropPosition === 'after' ? 'is-drop-after' : ''
+      }`}
+      draggable
       onClick={onOpen}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', `nook-quicklink:${link.id}`);
+        onDragStart();
+      }}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+      onDragEnd={onDragEnd}
       aria-label={`Open ${link.title}`}
+      title="Drag to reorder"
       data-tip={showLabels ? undefined : link.title}
     >
       {hasIcon ? (

@@ -787,6 +787,33 @@ export const createCoreSlice: StateCreator<AppStore, [], [], CoreSlice> = (set, 
     await get().updateSetting('layout', { widgets: { ...widgets, [id]: { ...cur, rail, order: maxOrder + 1 } } });
   },
 
+  moveWidgetTo: async (id, rail, index) => {
+    const widgets = get().settings.layout.widgets;
+    const cur = widgets[id];
+    if (!cur) return;
+    const sourceRail = cur.rail;
+    const next = { ...widgets };
+    const sortedOnRail = (side: 'left' | 'right', exclude?: WidgetId) =>
+      Object.entries(widgets)
+        .filter(([wid, w]) => wid !== exclude && w.rail === side)
+        .sort((a, b) => a[1].order - b[1].order || a[0].localeCompare(b[0]))
+        .map(([wid]) => wid as WidgetId);
+
+    const targetIds = sortedOnRail(rail, id);
+    const clamped = Math.max(0, Math.min(Math.round(index), targetIds.length));
+    targetIds.splice(clamped, 0, id);
+    targetIds.forEach((wid, i) => {
+      next[wid] = { ...(widgets[wid] ?? cur), rail, order: i };
+    });
+
+    if (sourceRail !== rail) {
+      sortedOnRail(sourceRail, id).forEach((wid, i) => {
+        next[wid] = { ...widgets[wid], rail: sourceRail, order: i };
+      });
+    }
+    await get().updateSetting('layout', { widgets: next });
+  },
+
   moveWidgetOrder: async (id: WidgetId, dir) => {
     const widgets = get().settings.layout.widgets;
     const cur = widgets[id];
