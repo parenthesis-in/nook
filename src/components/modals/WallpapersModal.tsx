@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Check,
   Eye,
@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   ImagePlus,
   Info,
+  Link2,
   RefreshCw,
   RotateCcw,
   SlidersHorizontal,
@@ -17,7 +18,7 @@ import { useApp } from '../../app/store';
 import { bundledStaticUrl, defaultWallpaperUrl, loadWallpaperUrl } from '../../app/assets';
 import { WALLPAPER_ADJUSTMENTS_DEFAULT } from '../../shared/defaults';
 import type { Wallpaper, WallpaperAdjustments, WallpaperRotation } from '../../shared/types';
-import { ConfirmDialog, Modal, RangeField, Segmented } from '../ui';
+import { ConfirmDialog, Modal, RangeField, Segmented, Spinner } from '../ui';
 
 const ROTATION_OPTIONS: { value: WallpaperRotation; label: string; hint: string }[] = [
   { value: 'daily', label: 'Daily', hint: 'A new wallpaper each day, at your day rollover hour' },
@@ -56,6 +57,7 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
   const settings = useApp((s) => s.settings.wallpaper);
   const setWallpaper = useApp((s) => s.setWallpaper);
   const addCustomWallpaper = useApp((s) => s.addCustomWallpaper);
+  const addWallpaperFromUrl = useApp((s) => s.addWallpaperFromUrl);
   const toggleFavoriteWallpaper = useApp((s) => s.toggleFavoriteWallpaper);
   const toggleHideWallpaper = useApp((s) => s.toggleHideWallpaper);
   const deleteWallpaper = useApp((s) => s.deleteWallpaper);
@@ -68,6 +70,10 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [urlOpen, setUrlOpen] = useState(false);
+  const [urlInput, setUrlInput] = useState('');
+  const [urlTitle, setUrlTitle] = useState('');
+  const [urlBusy, setUrlBusy] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Wallpaper | null>(null);
   const [adjustments, setAdjustments] = useState<WallpaperAdjustments>(settings.adjustments);
   const adjTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,6 +132,23 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
     void handleFiles(event.target.files);
   };
 
+  const handleUrlSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    const raw = urlInput.trim();
+    if (!raw || urlBusy) return;
+    setUrlBusy(true);
+    try {
+      const ok = await addWallpaperFromUrl(raw, urlTitle.trim() || undefined);
+      if (ok) {
+        setUrlInput('');
+        setUrlTitle('');
+        setUrlOpen(false);
+      }
+    } finally {
+      setUrlBusy(false);
+    }
+  };
+
   const onDrop = (event: React.DragEvent) => {
     event.preventDefault();
     setDragOver(false);
@@ -152,7 +175,7 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="Wallpapers"
-      subtitle="Curated starter scenes plus your own images, stored locally and never uploaded"
+      subtitle="Curated starter scenes plus your own uploads or photos from a URL, stored locally and never uploaded"
       icon={<ImageIcon />}
       onClose={() => {
         if (adjTimer.current) {
@@ -174,6 +197,16 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
             title={visibleCount < 2 ? 'Need at least two visible wallpapers to rotate' : 'Switch to the next visible wallpaper'}
           >
             <RefreshCw /> Shuffle
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${urlOpen ? 'is-active' : ''}`}
+            onClick={() => setUrlOpen((v) => !v)}
+            disabled={uploading}
+            aria-expanded={urlOpen}
+            aria-controls="wall-url-panel"
+          >
+            <Link2 /> From URL
           </button>
           <button type="button" className="btn btn-sm btn-primary" onClick={() => fileRef.current?.click()} disabled={uploading}>
             <Upload /> {uploading ? 'Importing…' : 'Upload image'}
@@ -216,6 +249,59 @@ export function WallpapersModal({ onClose }: { onClose: () => void }) {
               <Upload /> Choose files
             </button>
           </div>
+
+          {urlOpen && (
+            <form id="wall-url-panel" className="wall-url-card card-inset" onSubmit={handleUrlSubmit} noValidate>
+              <div className="wall-url-head">
+                <span className="wall-url-icon">
+                  <Link2 size={16} />
+                </span>
+                <div className="grow">
+                  <div className="wall-url-title">Add a photo from a URL</div>
+                  <div className="wall-url-desc">
+                    Paste a direct link to a JPG, PNG, WebP or AVIF image. Nook asks for access to that site, downloads the image once
+                    and saves it locally in your library — future new tabs never touch the network.
+                  </div>
+                </div>
+              </div>
+              <div className="wall-url-row">
+                <div className="field grow">
+                  <label htmlFor="wall-url-input">Image URL</label>
+                  <input
+                    id="wall-url-input"
+                    className="input mono"
+                    type="url"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="https://example.com/photo.jpg"
+                    spellCheck={false}
+                    autoComplete="off"
+                    disabled={urlBusy}
+                    autoFocus
+                  />
+                </div>
+                <div className="field wall-url-title-field">
+                  <label htmlFor="wall-url-name">Title (optional)</label>
+                  <input
+                    id="wall-url-name"
+                    className="input"
+                    value={urlTitle}
+                    onChange={(e) => setUrlTitle(e.target.value)}
+                    placeholder="e.g. Alpine dusk"
+                    maxLength={50}
+                    disabled={urlBusy}
+                  />
+                </div>
+                <button type="submit" className="btn btn-primary wall-url-submit" disabled={!urlInput.trim() || urlBusy}>
+                  {urlBusy ? <Spinner size={12} /> : <Link2 size={14} />} {urlBusy ? 'Fetching…' : 'Fetch & add'}
+                </button>
+              </div>
+              <div className="tiny muted wall-url-hint">
+                The image is fetched directly from the site you enter — nothing is sent to Nook or any third party. Images over 40 MB are
+                rejected. The file is stored in this browser’s private OPFS storage.
+              </div>
+            </form>
+          )}
 
           {wallpapers.length === 0 ? (
             <div className="empty" style={{ minHeight: 260 }}>

@@ -41,7 +41,9 @@ import {
   hasHostPermission,
   isExtension,
   onStorageKeyChange,
+  originPatternForUrl,
   prettyHost,
+  requestHostPermission,
   storageGet,
   storageSet,
 } from '../platform';
@@ -630,9 +632,9 @@ export const createCoreSlice: StateCreator<AppStore, [], [], CoreSlice> = (set, 
     notifySync('wallpaper');
   },
 
-  addCustomWallpaper: async (file) => {
+  addCustomWallpaper: async (file, title) => {
     try {
-      const saved = await saveCustomWallpaper(file);
+      const saved = await saveCustomWallpaper(file, title);
       const now = Date.now();
       const res = await db.run(
         'INSERT INTO wallpapers (title, opfs_path, is_custom, is_favorite, is_hidden, created_at) VALUES (?, ?, 1, 0, 0, ?)',
@@ -650,8 +652,77 @@ export const createCoreSlice: StateCreator<AppStore, [], [], CoreSlice> = (set, 
       set({ wallpapers: [wp, ...get().wallpapers] });
       await get().setWallpaper(wp.id);
       get().toast('Wallpaper added to your local library.', 'success');
+      return true;
     } catch (err: any) {
       get().toast(String(err?.message ?? err), 'danger');
+      return false;
+    }
+  },
+
+  addWallpaperFromUrl: async (urlInput, title) => {
+    let target: URL;
+    try {
+      target = new URL(urlInput.trim());
+      if (target.protocol !== 'http:' && target.protocol !== 'https:') throw new Error('protocol');
+    } catch {
+      get().toast('Enter a full image URL starting with http:// or https://.', 'danger');
+      return false;
+    }
+
+    // Fetching a remote image requires access to that origin. Ask for the
+    // narrowest permission (just this site) on the user's click; the downloaded
+    // image is stored in OPFS so future use never touches the network again.
+    if (isExtension) {
+      const pattern = originPatternForUrl(target.href);
+      if (pattern) {
+        const granted = await requestHostPermission([pattern]);
+        if (!granted) {
+          get().toast(`Access to ${target.hostname} wasn’t granted, so Nook can’t fetch that image.`, 'danger');
+          return false;
+        }
+      }
+    }
+
+    try {
+      const res = await fetch(target.href, {
+        method: 'GET',
+        credentials: 'omit',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+      });
+      if (!res.ok) throw new Error(`The server responded with HTTP ${res.status}.`);
+      const declared = Number(res.headers.get('content-length') || 0);
+      if (declared > 40 * 1024 * 1024) throw new Error('That image is larger than 40 MB. Try a smaller image.');
+      const blob = await res.blob();
+      if (!blob.size) throw new Error('The URL returned an empty file.');
+      if (blob.size > 40 * 1024 * 1024) throw new Error('That image is larger than 40 MB. Try a smaller image.');
+
+      const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+      let headerType = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (headerType === 'image/jpg') headerType = 'image/jpeg';
+      const pathExt = (target.pathname.toLowerCase().match(/\.(jpe?g|png|webp|avif)$/) || [])[1] || '';
+      const extType = pathExt ? (pathExt === 'jpg' || pathExt === 'jpeg' ? 'image/jpeg' : `image/${pathExt}`) : '';
+      const type = ALLOWED.includes(headerType) ? headerType : extType;
+      if (!ALLOWED.includes(type)) {
+        throw new Error('That URL isn’t a JPG, PNG, WebP or AVIF image.');
+      }
+
+      const rawBase =
+        decodeURIComponent(target.pathname.split('/').filter(Boolean).pop() || 'wallpaper')
+          .replace(/\.[^.]+$/, '')
+          .replace(/[^a-zA-Z0-9._-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 60) || 'wallpaper';
+      const ext = type === 'image/jpeg' ? 'jpg' : type.split('/')[1];
+      const file = new File([blob], `${rawBase}.${ext}`, { type });
+      return await get().addCustomWallpaper(file, title?.trim() || undefined);
+    } catch (err: any) {
+      const message =
+        err instanceof TypeError
+          ? 'Couldn’t fetch that image. Check that the URL points directly to an image and allows access.'
+          : String(err?.message ?? err);
+      get().toast(message, 'danger');
+      return false;
     }
   },
 

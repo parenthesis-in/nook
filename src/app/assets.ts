@@ -210,7 +210,7 @@ export interface SavedWallpaperAsset {
   size: number;
 }
 
-export async function saveCustomWallpaper(file: File): Promise<SavedWallpaperAsset> {
+export async function saveCustomWallpaper(file: File, titleOverride?: string): Promise<SavedWallpaperAsset> {
   const type = (file.type || '').toLowerCase();
   const extOk = /\.(jpe?g|png|webp|avif)$/i.test(file.name);
   if (!ALLOWED_TYPES.includes(type) && !extOk) {
@@ -232,10 +232,12 @@ export async function saveCustomWallpaper(file: File): Promise<SavedWallpaperAss
   if (!ok) throw new Error('Could not save the image to local storage.');
   const url = URL.createObjectURL(file);
   blobUrlCache.set(opfsPath, url);
-  const title = safeBase
+  const derivedTitle = safeBase
     .split('-')
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
+  const cleanOverride = (titleOverride ?? '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  const title = cleanOverride || derivedTitle;
   return { opfsPath, title, url, size: file.size };
 }
 

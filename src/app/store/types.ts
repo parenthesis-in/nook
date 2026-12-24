@@ -118,7 +118,9 @@ export interface CoreSlice {
   ensureWallpaper: (rotateForNewTab?: boolean, forceRotate?: boolean) => Promise<void>;
   rotateWallpaper: () => Promise<void>;
   setWallpaper: (id: number) => Promise<void>;
-  addCustomWallpaper: (file: File) => Promise<void>;
+  addCustomWallpaper: (file: File, title?: string) => Promise<boolean>;
+  /** Fetch a direct image URL (with the user's permission for that site) and save it locally. */
+  addWallpaperFromUrl: (url: string, title?: string) => Promise<boolean>;
   toggleFavoriteWallpaper: (id: number) => Promise<void>;
   toggleHideWallpaper: (id: number) => Promise<void>;
   deleteWallpaper: (id: number) => Promise<void>;

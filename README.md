@@ -30,8 +30,9 @@ Load it in Chrome / Edge / Brave / Arc:
   `chrome.alarms`, full Focus Mode view, completion chime, focus stats with 12-month heatmap, streaks and best-hour grid.
 - **Tasks** — multiple lists (with system Today / Inbox / Done), subtasks, priorities, due dates, recurrence, drag reorder.
 - **Notes** — Markdown-lite editor with preview, checklists, pinning, full-text search (FTS5) and local revision history.
-- **Ambience** — curated wallpapers plus your own uploads stored in OPFS, rotation, adjustments, favorites, blur/dim/
-  contrast/vignette; quotes & mantras library; synthesized Web Audio sound mixer (no audio files).
+- **Ambience** — curated wallpapers plus your own uploads or **photos from a direct image URL** (fetched once on your
+  click and saved to OPFS), rotation, adjustments, favorites, blur/dim/contrast/vignette; quotes & mantras library;
+  synthesized Web Audio sound mixer (no audio files).
 - **Workspace** — countdowns, tab stash, tab launchers, dock / quick links, browser bookmarks viewer, metrics with
   history and optional JSON endpoint polling, optional weather (Open-Meteo or OpenWeatherMap).
 - **Focus Blocker** — `declarativeNetRequest` redirects to a calm `blocked.html` pause page with a breathing guide and
@@ -113,7 +114,7 @@ broadcast a revision so other tabs refresh. Production bundle is ~5.4 MB includi
 | `offscreen` | owns the SQLite OPFS worker and plays the completion chime |
 | `notifications` | optional desktop alerts when a focus block completes |
 | `bookmarks` | read-only bookmarks viewer |
-| optional `*://*/*` | requested only for blocked sites, weather providers or metric endpoints you opt in to |
+| optional `*://*/*` | requested only for blocked sites, weather providers, metric endpoints or a photo URL you explicitly fetch |
 
 CSP: `script-src 'self' 'wasm-unsafe-eval'; object-src 'self';` with COOP `same-origin` and COEP `require-corp` for
 OPFS / WASM isolation. No analytics, no remote fonts, no telemetry.
