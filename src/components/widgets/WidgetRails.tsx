@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState, type ComponentType, type DragEvent } from 'react';
+import { Fragment, useState, type ComponentType, type DragEvent } from 'react';
 import { GripVertical } from 'lucide-react';
 import { useApp } from '../../app/store';
 import type { WidgetId } from '../../shared/types';
@@ -169,9 +169,23 @@ function RailWidget({
 }) {
   const setWidgetRail = useApp((s) => s.setWidgetRail);
   const moveWidgetTo = useApp((s) => s.moveWidgetTo);
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
+    // The whole widget card is draggable, except its interactive controls
+    // (buttons, inputs, switches, links) and the grip handle itself always works.
+    const target = event.target as Element | null;
+    // Let nested draggable items (e.g. task rows reordering inside the Tasks
+    // widget) handle their own drag gesture.
+    const nestedDraggable = target?.closest('[draggable="true"]');
+    if (nestedDraggable && nestedDraggable !== event.currentTarget) return;
+    const fromGrip = Boolean(target?.closest('.widget-grip'));
+    const interactive = target?.closest(
+      'button, a, input, textarea, select, option, label, [contenteditable="true"], [role="button"]:not(.widget-grip), [role="switch"], [role="slider"]',
+    );
+    if (interactive && !fromGrip) {
+      event.preventDefault();
+      return;
+    }
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', `nook-widget:${id}`);
     onDragStart();
@@ -184,25 +198,13 @@ function RailWidget({
 
   return (
     <div
-      ref={wrapRef}
       className={`rail-widget ${dragging ? 'is-dragging' : ''}`}
       data-widget-id={id}
-      onMouseDown={(event) => {
-        // Only allow dragging when the gesture begins on the grip handle.
-        const grip = (event.target as HTMLElement).closest('.widget-grip');
-        wrapRef.current!.draggable = Boolean(grip);
-      }}
-      onTouchStart={(event) => {
-        const grip = (event.target as HTMLElement).closest('.widget-grip');
-        wrapRef.current!.draggable = Boolean(grip);
-      }}
+      draggable
       onDragStart={handleDragStart}
       onDragOver={onDragOverWidget}
       onDrop={onDropOnWidget}
-      onDragEnd={() => {
-        if (wrapRef.current) wrapRef.current.draggable = false;
-        onDragEnd();
-      }}
+      onDragEnd={onDragEnd}
     >
       {children}
       <span

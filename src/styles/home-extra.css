@@ -107,10 +107,24 @@
   position: relative;
   flex: none;
   min-width: 0;
+  cursor: grab;
   transition: opacity 0.18s ease;
 }
 .rail-widget.is-dragging {
   opacity: 0.42;
+  cursor: grabbing;
+}
+.rail-widget button,
+.rail-widget a,
+.rail-widget input,
+.rail-widget textarea,
+.rail-widget select,
+.rail-widget label {
+  cursor: pointer;
+}
+.rail-widget input,
+.rail-widget textarea {
+  cursor: text;
 }
 .rail-widget.is-dragging .widget {
   outline: 1.5px dashed var(--accent-35);
@@ -119,12 +133,12 @@
 
 .widget-grip {
   position: absolute;
-  top: -6px;
+  top: -7px;
   left: 50%;
   z-index: 6;
   transform: translateX(-50%);
-  width: 34px;
-  height: 14px;
+  width: 40px;
+  height: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -132,10 +146,16 @@
   background: var(--glass-3);
   border: 1px solid var(--line);
   color: var(--text-3);
-  opacity: 0;
+  opacity: 0.55;
   cursor: grab;
   transition: opacity 0.18s ease, color 0.18s, border-color 0.18s, background 0.18s;
   touch-action: none;
+  pointer-events: auto;
+}
+.widget-grip::after {
+  content: '';
+  position: absolute;
+  inset: -8px -8px;
 }
 .widget-grip svg {
   width: 11px;

@@ -173,7 +173,7 @@ export function AppearanceTab() {
       <SettingsSection
         title="Widgets"
         icon={<LayoutGrid size={15} />}
-        desc="Choose which cards appear on the left and right rails of the home screen, and in what order. You can also rearrange them by dragging their grip handles on the new tab."
+        desc="Choose which cards appear on the left and right rails of the home screen, and in what order. You can also rearrange them on the new tab by dragging a widget card anywhere it isn’t an interactive control, or by its grip handle."
         action={<span className="chip">{visibleCount} visible</span>}
       >
         <div className="stg-widgets">
