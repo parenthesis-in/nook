@@ -68,6 +68,31 @@ export function Dock() {
     setLinkDrop(null);
   };
 
+  const nearestLooseLink = (clientX: number, clientY: number, nav: HTMLElement): { id: number; after: boolean } | null => {
+    const els = Array.from(nav.querySelectorAll<HTMLElement>('.dock-item[draggable="true"]')).filter(
+      (el) => Number(el.dataset.linkId) !== dragLinkId,
+    );
+    let best: { id: number; rect: DOMRect } | null = null;
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const el of els) {
+      const rect = el.getBoundingClientRect();
+      const dist = Math.abs(clientX - (rect.left + rect.width / 2)) + Math.abs(clientY - (rect.top + rect.height / 2)) * 0.3;
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { id: Number(el.dataset.linkId), rect };
+      }
+    }
+    if (!best) return null;
+    return { id: best.id, after: looseDropAfter(best.id) };
+  };
+
+  /** Dragging toward a later link inserts after it; dragging back inserts before it. */
+  const looseDropAfter = (targetId: number): boolean => {
+    const sourceIdx = loose.findIndex((l) => l.id === dragLinkId);
+    const targetIdx = loose.findIndex((l) => l.id === targetId);
+    return sourceIdx >= 0 && targetIdx >= 0 ? sourceIdx < targetIdx : true;
+  };
+
   const handleLooseDrop = async (target?: { id: number; after: boolean }) => {
     const sourceId = dragLinkId;
     const drop = target ?? linkDrop;
@@ -105,7 +130,27 @@ export function Dock() {
 
   return (
     <div className="dock-wrap">
-      <nav className={`dock glass-strong ${showLabels ? 'has-labels' : ''}`} aria-label="Dock">
+      <nav
+        className={`dock glass-strong ${showLabels ? 'has-labels' : ''}`}
+        aria-label="Dock"
+        onDragOver={(event) => {
+          if (dragLinkId == null) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'move';
+          const next = nearestLooseLink(event.clientX, event.clientY, event.currentTarget);
+          if (next) setLinkDrop((prev) => (prev && prev.id === next.id && prev.after === next.after ? prev : next));
+        }}
+        onDragLeave={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+          setLinkDrop(null);
+        }}
+        onDrop={(event) => {
+          if (dragLinkId == null) return;
+          event.preventDefault();
+          const target = nearestLooseLink(event.clientX, event.clientY, event.currentTarget);
+          void handleLooseDrop(target ?? undefined);
+        }}
+      >
         {loose.map((link) => (
           <DockLinkButton
             key={link.id}
@@ -127,16 +172,15 @@ export function Dock() {
             onDragOver={(event) => {
               if (dragLinkId == null || dragLinkId === link.id) return;
               event.preventDefault();
+              event.stopPropagation();
               event.dataTransfer.dropEffect = 'move';
-              const rect = event.currentTarget.getBoundingClientRect();
-              const after = event.clientY > rect.top + rect.height / 2;
+              const after = looseDropAfter(link.id);
               setLinkDrop((prev) => (prev && prev.id === link.id && prev.after === after ? prev : { id: link.id, after }));
             }}
             onDrop={(event) => {
               event.preventDefault();
-              const rect = event.currentTarget.getBoundingClientRect();
-              const after = event.clientY > rect.top + rect.height / 2;
-              void handleLooseDrop({ id: link.id, after });
+              event.stopPropagation();
+              void handleLooseDrop({ id: link.id, after: looseDropAfter(link.id) });
             }}
             onDragEnd={finishLinkDrag}
           />
@@ -282,6 +326,7 @@ function DockLinkButton({
       className={`dock-item ${dragging ? 'is-dragging' : ''} ${dropPosition === 'before' ? 'is-drop-before' : ''} ${
         dropPosition === 'after' ? 'is-drop-after' : ''
       }`}
+      data-link-id={link.id}
       draggable
       onClick={onOpen}
       onDragStart={(event) => {

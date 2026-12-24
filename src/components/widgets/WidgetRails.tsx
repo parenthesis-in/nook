@@ -1,6 +1,7 @@
-import { Fragment, useState, type ComponentType, type DragEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type PointerEvent as ReactPointerEvent } from 'react';
 import { GripVertical } from 'lucide-react';
 import { useApp } from '../../app/store';
+import { WIDGET_META } from '../../shared/defaults';
 import type { WidgetId } from '../../shared/types';
 import { TasksWidget } from './TasksWidget';
 import { FocusTimerWidget } from './FocusTimerWidget';
@@ -26,11 +27,78 @@ interface DropTarget {
   index: number;
 }
 
+interface PendingDrag {
+  id: WidgetId;
+  pointerId: number;
+  startX: number;
+  startY: number;
+}
+
+const INTERACTIVE_SELECTOR =
+  'button, a, input, textarea, select, option, label, [contenteditable="true"], [role="button"]:not(.widget-grip), [role="switch"], [role="slider"]';
+const DRAG_THRESHOLD_PX = 6;
+
+/**
+ * Pointer-driven drag for widget cards.
+ *
+ * Unlike native HTML5 drag-and-drop, this tracks the pointer on window, picks
+ * the nearest rail and insertion point from real layout geometry, and commits
+ * on pointerup anywhere on the page — so a drop can never be silently ignored
+ * because the pointer left a small rail element. It also works for touch/pen
+ * when dragging from the visible grip handle.
+ */
+function computeDropTarget(clientX: number, clientY: number, dragId: WidgetId): DropTarget | null {
+  const rails = Array.from(document.querySelectorAll<HTMLElement>('.rail'));
+  if (!rails.length) return null;
+
+  let bestRail: HTMLElement | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  for (const railEl of rails) {
+    const rect = railEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+    const dx = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
+    const dy = clientY < rect.top ? rect.top - clientY : clientY > rect.bottom ? clientY - rect.bottom : 0;
+    const dist = dx * dx + dy * dy;
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestRail = railEl;
+    }
+  }
+  if (!bestRail) return null;
+  const rail = bestRail.dataset.rail;
+  if (rail !== 'left' && rail !== 'right') return null;
+
+  const others = Array.from(bestRail.querySelectorAll<HTMLElement>('.rail-widget')).filter(
+    (el) => el.dataset.widgetId !== dragId,
+  );
+  let index = others.length;
+  for (let i = 0; i < others.length; i++) {
+    const rect = others[i].getBoundingClientRect();
+    if (clientY < rect.top + rect.height / 2) {
+      index = i;
+      break;
+    }
+  }
+  return { rail, index };
+}
+
 export function WidgetRails() {
   const widgets = useApp((s) => s.settings.layout.widgets);
   const moveWidgetTo = useApp((s) => s.moveWidgetTo);
   const [dragId, setDragId] = useState<WidgetId | null>(null);
   const [dropTarget, setDropTarget] = useState<DropTarget | null>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
+  const pendingRef = useRef<PendingDrag | null>(null);
+  const dragIdRef = useRef<WidgetId | null>(null);
+  const ghostPosRef = useRef({ x: 0, y: 0 });
+  const cleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+      document.body.classList.remove('nook-widget-dragging');
+    };
+  }, []);
 
   const listFor = (rail: RailSide): WidgetId[] =>
     (Object.keys(WIDGET_COMPONENTS) as WidgetId[])
@@ -41,23 +109,86 @@ export function WidgetRails() {
       .sort((a, b) => widgets[a].order - widgets[b].order || a.localeCompare(b));
 
   const finishDrag = () => {
+    cleanupRef.current?.();
+    cleanupRef.current = null;
+    pendingRef.current = null;
+    dragIdRef.current = null;
     setDragId(null);
     setDropTarget(null);
+    document.body.classList.remove('nook-widget-dragging');
   };
 
-  const handleDrop = async (rail: RailSide, index: number) => {
-    const id = dragId;
-    finishDrag();
-    if (!id) return;
-    await moveWidgetTo(id, rail, index);
-  };
+  const beginWidgetDrag = (id: WidgetId, event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragIdRef.current) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.target as Element | null;
+    if (!target) return;
 
-  const targetFromPointer = (event: DragEvent<HTMLDivElement>, rail: RailSide, overId: WidgetId): DropTarget => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const after = event.clientY > rect.top + rect.height / 2;
-    const base = listFor(rail).filter((id) => id !== dragId);
-    const pos = base.indexOf(overId);
-    return { rail, index: pos < 0 ? base.length : pos + (after ? 1 : 0) };
+    // Touch and pen users drag from the (large) grip so the rest of the card
+    // remains free for scrolling.
+    const fromGrip = Boolean(target.closest('.widget-grip'));
+    if (event.pointerType !== 'mouse' && !fromGrip) return;
+
+    // Let nested draggables (e.g. task rows) and interactive controls keep
+    // their own gestures.
+    const nestedDraggable = target.closest('[draggable="true"]');
+    if (nestedDraggable) return;
+    if (target.closest(INTERACTIVE_SELECTOR) && !fromGrip) return;
+
+    pendingRef.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+    ghostPosRef.current = { x: event.clientX + 14, y: event.clientY - 20 };
+
+    const onPointerMove = (ev: PointerEvent) => {
+      const pending = pendingRef.current;
+      if (!pending || ev.pointerId !== pending.pointerId) return;
+      if (!dragIdRef.current) {
+        const dx = ev.clientX - pending.startX;
+        const dy = ev.clientY - pending.startY;
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+        dragIdRef.current = pending.id;
+        setDragId(pending.id);
+        document.body.classList.add('nook-widget-dragging');
+      }
+      ev.preventDefault();
+      ghostPosRef.current = { x: ev.clientX + 14, y: ev.clientY - 20 };
+      if (ghostRef.current) {
+        ghostRef.current.style.transform = `translate3d(${ghostPosRef.current.x}px, ${ghostPosRef.current.y}px, 0)`;
+      }
+      const next = computeDropTarget(ev.clientX, ev.clientY, pending.id);
+      setDropTarget((prev) => (prev && next && prev.rail === next.rail && prev.index === next.index ? prev : next));
+    };
+
+    const finish = async (ev: PointerEvent, cancelled: boolean) => {
+      const pending = pendingRef.current;
+      if (!pending || ev.pointerId !== pending.pointerId) return;
+      const activeId = dragIdRef.current;
+      const drop = activeId && !cancelled ? computeDropTarget(ev.clientX, ev.clientY, activeId) : null;
+      finishDrag();
+      if (activeId && drop) {
+        await moveWidgetTo(activeId, drop.rail, drop.index);
+      }
+    };
+
+    const onPointerUp = (ev: PointerEvent) => void finish(ev, false);
+    const onPointerCancel = (ev: PointerEvent) => void finish(ev, true);
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape' && dragIdRef.current) {
+        ev.preventDefault();
+        finishDrag();
+      }
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('keydown', onKeyDown);
+
+    cleanupRef.current = () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   };
 
   return (
@@ -78,26 +209,6 @@ export function WidgetRails() {
             key={rail}
             className={`rail rail-${rail} ${showDrop ? 'is-dragging-active' : ''} ${activeTarget ? 'is-drop-target' : ''}`}
             data-rail={rail}
-            onDragOver={(event) => {
-              if (!dragId) return;
-              event.preventDefault();
-              event.dataTransfer.dropEffect = 'move';
-              // Gaps inside the rail bubble here with the rail as the target.
-              // Keep the current insertion point so the indicator doesn't jump.
-              if (event.target === event.currentTarget) {
-                setDropTarget((prev) => (prev && prev.rail === rail ? prev : { rail, index: baseItems.length }));
-              }
-            }}
-            onDragLeave={(event) => {
-              if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-              if (dropTarget?.rail === rail) setDropTarget(null);
-            }}
-            onDrop={(event) => {
-              if (!dragId) return;
-              event.preventDefault();
-              const target = dropTarget?.rail === rail ? dropTarget : { rail, index: baseItems.length };
-              void handleDrop(target.rail, target.index);
-            }}
           >
             {items.map((id) => {
               const Widget = WIDGET_COMPONENTS[id];
@@ -111,22 +222,7 @@ export function WidgetRails() {
                     indexInRail={indexInRail}
                     railCount={items.length}
                     dragging={dragId === id}
-                    onDragStart={() => setDragId(id)}
-                    onDragEnd={finishDrag}
-                    onDragOverWidget={(event) => {
-                      if (!dragId || dragId === id) return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      event.dataTransfer.dropEffect = 'move';
-                      setDropTarget(targetFromPointer(event, rail, id));
-                    }}
-                    onDropOnWidget={(event) => {
-                      if (!dragId) return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      const target = targetFromPointer(event, rail, id);
-                      void handleDrop(target.rail, target.index);
-                    }}
+                    onPointerDownWidget={(event) => beginWidgetDrag(id, event)}
                   >
                     <Widget />
                   </RailWidget>
@@ -134,12 +230,22 @@ export function WidgetRails() {
               );
             })}
             {lineAtEnd && <div className="rail-drop-line is-end" aria-hidden="true" />}
-            {showDrop && !items.length && (
-              <div className={`rail-drop-hint ${activeTarget ? 'is-over' : ''}`}>Drop on the {rail} rail</div>
-            )}
+            {showDrop && !items.length && <div className={`rail-drop-hint ${activeTarget ? 'is-over' : ''}`}>Drop on the {rail} rail</div>}
           </div>
         );
       })}
+      {dragId && (
+        <div
+          ref={ghostRef}
+          className="widget-drag-ghost"
+          style={{ transform: `translate3d(${ghostPosRef.current.x}px, ${ghostPosRef.current.y}px, 0)` }}
+          aria-hidden="true"
+        >
+          <GripVertical size={13} />
+          <span>{WIDGET_META[dragId]?.name ?? 'Widget'}</span>
+          <em>Drop on a rail</em>
+        </div>
+      )}
     </>
   );
 }
@@ -150,10 +256,7 @@ function RailWidget({
   indexInRail,
   railCount,
   dragging,
-  onDragStart,
-  onDragEnd,
-  onDragOverWidget,
-  onDropOnWidget,
+  onPointerDownWidget,
   children,
 }: {
   id: WidgetId;
@@ -161,35 +264,11 @@ function RailWidget({
   indexInRail: number;
   railCount: number;
   dragging: boolean;
-  onDragStart: () => void;
-  onDragEnd: () => void;
-  onDragOverWidget: (event: DragEvent<HTMLDivElement>) => void;
-  onDropOnWidget: (event: DragEvent<HTMLDivElement>) => void;
+  onPointerDownWidget: (event: ReactPointerEvent<HTMLDivElement>) => void;
   children: React.ReactNode;
 }) {
   const setWidgetRail = useApp((s) => s.setWidgetRail);
   const moveWidgetTo = useApp((s) => s.moveWidgetTo);
-
-  const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
-    // The whole widget card is draggable, except its interactive controls
-    // (buttons, inputs, switches, links) and the grip handle itself always works.
-    const target = event.target as Element | null;
-    // Let nested draggable items (e.g. task rows reordering inside the Tasks
-    // widget) handle their own drag gesture.
-    const nestedDraggable = target?.closest('[draggable="true"]');
-    if (nestedDraggable && nestedDraggable !== event.currentTarget) return;
-    const fromGrip = Boolean(target?.closest('.widget-grip'));
-    const interactive = target?.closest(
-      'button, a, input, textarea, select, option, label, [contenteditable="true"], [role="button"]:not(.widget-grip), [role="switch"], [role="slider"]',
-    );
-    if (interactive && !fromGrip) {
-      event.preventDefault();
-      return;
-    }
-    event.dataTransfer.effectAllowed = 'move';
-    event.dataTransfer.setData('text/plain', `nook-widget:${id}`);
-    onDragStart();
-  };
 
   const moveWithinRail = (delta: number) => {
     const next = Math.max(0, Math.min(railCount - 1, indexInRail + delta));
@@ -200,11 +279,7 @@ function RailWidget({
     <div
       className={`rail-widget ${dragging ? 'is-dragging' : ''}`}
       data-widget-id={id}
-      draggable
-      onDragStart={handleDragStart}
-      onDragOver={onDragOverWidget}
-      onDrop={onDropOnWidget}
-      onDragEnd={onDragEnd}
+      onPointerDown={onPointerDownWidget}
     >
       {children}
       <span
@@ -212,7 +287,7 @@ function RailWidget({
         role="button"
         tabIndex={0}
         aria-label={`Drag to reorder or move this widget (${rail} rail, position ${indexInRail + 1} of ${railCount}). Arrow keys reorder, Enter switches rails.`}
-        title="Drag to reorder or move to the other rail · ↑/↓ reorder · Enter switches rails"
+        title="Drag a widget to move or reorder it · ↑/↓ reorder · Enter switches rails"
         onKeyDown={(event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();

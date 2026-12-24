@@ -17,7 +17,7 @@ import { Spinner } from '../../ui';
 import { Logo } from '../../ui';
 import { SettingsPage, SettingsSection, formatBytes, formatNumber } from './parts';
 
-const APP_VERSION = '1.2.1';
+const APP_VERSION = '1.2.2';
 
 const PRIVACY_POINTS = [
   {
