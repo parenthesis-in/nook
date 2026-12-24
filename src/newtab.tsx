@@ -11,6 +11,9 @@ import './styles/modals.css';
 import './styles/modals-extra.css';
 import './styles/settings.css';
 import { App } from './app/App';
+import { installLogCapture } from './app/diagnostics';
+
+installLogCapture();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Nook: #root element is missing');

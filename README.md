@@ -42,6 +42,9 @@ Load it in Chrome / Edge / Brave / Arc:
   ⌘/Ctrl+K command palette, ⌘/Ctrl+Shift+F Focus Mode.
 - **Data portability** — JSON backup, raw SQLite export/import, CSV task import, quotes import, typed-confirmation
   factory reset, SQLite inspector, integrity check and storage stats.
+- **Bug reports** — **Settings → About → Report a bug** builds a formatted diagnostic report with recent memory-only
+  session logs, then opens a pre-addressed email draft to `parenthesis.in@gmail.com` (or lets you copy/download it).
+  No task, note or password contents are included and Nook never sends anything automatically.
 - **Encrypted Backup** — create a passphrase-protected vault (AES-256-GCM with a PBKDF2-SHA-256 derived key,
   600,000 rounds) and export/import a self-contained encrypted `.nookvault` file to move everything between devices
   without any account or network connection.

@@ -37,6 +37,7 @@ import {
   saveCustomWallpaper,
 } from '../assets';
 import { getAmbientEngine } from '../audio';
+import { addLog } from '../diagnostics';
 import {
   hasHostPermission,
   isExtension,
@@ -330,6 +331,7 @@ export const createCoreSlice: StateCreator<AppStore, [], [], CoreSlice> = (set, 
       const timer = await timerGet().catch(() => null);
       if (timer) set({ timer });
       set({ booted: true });
+      addLog('info', 'app', 'Boot complete · SQLite database ready');
       getAmbientEngine().updateSettings(get().settings.sound);
 
       setupSyncChannel(() => {
@@ -431,6 +433,7 @@ export const createCoreSlice: StateCreator<AppStore, [], [], CoreSlice> = (set, 
 
   toast: (message, tone = 'default') => {
     const id = ++toastSeq;
+    if (tone === 'danger') addLog('warn', 'ui', message);
     set({ toasts: [...get().toasts.slice(-3), { id, message, tone }] });
     setTimeout(() => get().dismissToast(id), 3800);
   },
