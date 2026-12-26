@@ -8,9 +8,9 @@ database persisted to OPFS. There is no account, no sync server and zero outboun
 
 Watch the 51-second narrated walkthrough for installing Nook in Chrome, Edge, Brave or Arc:
 
-[![Watch the Nook install guide](store/nook-install-guide-poster.png)](https://github.com/parenthesis-in/nook/raw/master/store/nook-install-guide.mp4)
+https://github.com/user-attachments/assets/20cc0c1a-794f-4a81-9b91-e87ceed08d48
 
-▶ **[Watch the install guide video](https://github.com/parenthesis-in/nook/raw/master/store/nook-install-guide.mp4)** — download the release ZIP, unzip it, load it unpacked, and pin Nook in your browser toolbar. The video file is also available in [`store/nook-install-guide.mp4`](store/nook-install-guide.mp4).
+The video source file is also stored in [`store/nook-install-guide.mp4`](store/nook-install-guide.mp4).
 
 ## Quick start
 
