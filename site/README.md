@@ -1,4 +1,4 @@
-# Nook public showcase website
+# Nook public website
 
 A static public-facing website for **Nook** — the landing page, feature documentation, getting-started guide, wallpaper directory and resource hub.
 
@@ -73,7 +73,7 @@ One-time repository setting (needs repository admin):
 
 1. Open **Settings → Pages**.
 2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push/merge to `master` or run the **Deploy public showcase** workflow.
+3. Push/merge to `master` or run the **Deploy public website** workflow.
 
 The workflow uses `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages` — the existing Pages settings are not modified in code.
 
@@ -84,7 +84,7 @@ The workflow uses `actions/configure-pages`, `actions/upload-pages-artifact` and
 Edit `js/wallpapers.js`:
 
 - `sources` — website name, URL, description, categories, verified pricing label/group, platforms, featured flag, thumbnail and favicon paths.
-- `previews` — gallery title, category, source name/link, thumbnail, full-size image and alt text.
+- `previews` — gallery title, category, source name/link, thumbnail, preview image, `high` (highest-quality image used by the Copy URL buttons) and alt text.
 - `categories` — filter chips.
 
 Filtering, rendering, sorting and the lightbox are generic and driven by this data file. Use local, appropriately licensed preview images; do not copy third-party wallpapers into the repository without permission.
@@ -100,7 +100,7 @@ The generated pages are static HTML. For a one-off page edit, edit the HTML file
 ## Assets and credits
 
 - **Nook app screenshots** (WebP, 640w/1280w) — from the project’s own `store/screenshots/` captures of the real extension.
-- **Nook starter wallpapers** — the six bundled starter scenes from `public/wallpapers/` (already part of the Nook project).
+- **Nook starter wallpapers** — the six bundled starter scenes from `public/wallpapers/` (already part of the Nook project). Optimized 640w/1280w previews live in `assets/wallpapers/`; full 2400×1350 originals live in `assets/wallpapers/high/` for the highest-quality copy URL buttons.
 - **Original showcase artwork** (`minimal-arches`, `abstract-tides`, `architecture-lines`, `space-phases`, `seasonal-ember`) — vector illustrations created for this public website.
 - **Source thumbnails** — original abstract vector covers generated for the directory cards; no third-party wallpapers are bundled.
 - **Source/resource favicons** — small site icons cached locally for card identification; all trademarks belong to their respective owners.
@@ -115,6 +115,7 @@ Nook does not host or redistribute wallpapers from external websites. Each exter
 - External directory and resource URLs checked against their live destinations (ESA link updated to the verified `/ESA_Multimedia/Images` gallery; Bing redirects to Microsoft’s official Bing Wallpaper site).
 - Keywords, category filters, pricing filter, alphabetical sort and clear-all tested.
 - Lightbox keyboard controls (Escape, ArrowLeft/ArrowRight), focus return and backdrop close tested.
+- Highest-quality Copy URL buttons tested on homepage tiles, gallery cards and lightbox.
 - Dark/light theme toggle persists in localStorage.
 - Mobile navigation, responsive layouts, reduced motion, focus states and skip link checked.
 - Image loading, console errors, existing Nook build/typecheck/tests verified unaffected.

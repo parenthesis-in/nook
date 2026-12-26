@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nook public showcase — design tokens, components and responsive layouts
+   Nook public website — design tokens, components and responsive layouts
    ========================================================================== */
 
 @font-face {
@@ -506,15 +506,6 @@ html[data-theme='light'] .chip-free {
   box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.7);
 }
 
-.brand small {
-  font-size: 0.64rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-weight: 650;
-  margin-left: 2px;
-}
-
 .nav-links {
   display: flex;
   align-items: center;
@@ -638,10 +629,6 @@ html[data-theme='light'] .theme-toggle .icon-moon {
 }
 
 @media (max-width: 520px) {
-  .brand small {
-    display: none;
-  }
-
   .brand img {
     width: 32px;
     height: 32px;
@@ -1324,6 +1311,19 @@ html[data-theme='light'] .card {
   grid-column: span 8;
 }
 
+.wall-tile-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.wall-tile-link:hover {
+  color: inherit;
+}
+
 .wall-tile img {
   width: 100%;
   height: 100%;
@@ -1334,6 +1334,59 @@ html[data-theme='light'] .card {
 
 .wall-tile:hover img {
   transform: scale(1.04);
+}
+
+.wall-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  background: rgba(12, 18, 25, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f6f2ec;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.wall-copy:hover {
+  background: rgba(12, 18, 25, 0.88);
+  color: #fff;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.copy-btn:hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.copy-btn.is-copied {
+  background: var(--teal-soft);
+  border-color: rgba(100, 205, 185, 0.36);
+  color: var(--teal);
+}
+
+.btn.copy-btn {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 0.8rem;
 }
 
 .wall-tile-caption {
@@ -2170,7 +2223,16 @@ html[data-theme='light'] .card {
   box-shadow: var(--shadow-md);
 }
 
-.gallery-card img {
+.gallery-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.gallery-open img {
   width: 100%;
   height: auto;
   aspect-ratio: 16 / 10;
@@ -2178,21 +2240,28 @@ html[data-theme='light'] .card {
   transition: transform 0.5s var(--ease);
 }
 
-.gallery-card.tall img {
+.gallery-card.tall .gallery-open img {
   aspect-ratio: 3 / 4;
 }
 
-.gallery-card:hover img {
+.gallery-card:hover .gallery-open img {
   transform: scale(1.03);
 }
 
 .gallery-card-caption {
   padding: 13px 14px 14px;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  color: var(--text);
+}
+
+.gallery-card-actions {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  color: var(--text);
+  gap: 8px;
 }
 
 .gallery-card-caption strong {
@@ -2200,7 +2269,7 @@ html[data-theme='light'] .card {
   font-size: 0.9rem;
 }
 
-.gallery-card-caption span {
+.gallery-card-caption > div:first-child > span {
   display: block;
   margin-top: 2px;
   color: var(--muted);

@@ -213,6 +213,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/first-light-640.webp',
       full: 'assets/wallpapers/first-light-1280.webp',
+      high: 'assets/wallpapers/high/first-light.webp',
       alt: 'First Light — bundled Nook starter wallpaper with soft mountain tones',
       tall: true,
     },
@@ -224,6 +225,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/site/assets/wallpapers',
       thumb: 'assets/wallpapers/minimal-arches.svg',
       full: 'assets/wallpapers/minimal-arches.svg',
+      high: 'assets/wallpapers/minimal-arches.svg',
       alt: 'Warm minimalist arch composition in cream and amber',
       tall: false,
     },
@@ -235,6 +237,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/sea-of-clouds-640.webp',
       full: 'assets/wallpapers/sea-of-clouds-1280.webp',
+      high: 'assets/wallpapers/high/sea-of-clouds.webp',
       alt: 'Sea of Clouds — bundled Nook landscape wallpaper',
       tall: false,
     },
@@ -246,6 +249,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/site/assets/wallpapers',
       thumb: 'assets/wallpapers/space-phases.svg',
       full: 'assets/wallpapers/space-phases.svg',
+      high: 'assets/wallpapers/space-phases.svg',
       alt: 'Stylised planet with an amber orbit in a deep blue starfield',
       tall: true,
     },
@@ -257,6 +261,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/aurora-ridge-640.webp',
       full: 'assets/wallpapers/aurora-ridge-1280.webp',
+      high: 'assets/wallpapers/high/aurora-ridge.webp',
       alt: 'Aurora Ridge — bundled Nook mountain wallpaper',
       tall: false,
     },
@@ -268,6 +273,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/site/assets/wallpapers',
       thumb: 'assets/wallpapers/architecture-lines.svg',
       full: 'assets/wallpapers/architecture-lines.svg',
+      high: 'assets/wallpapers/architecture-lines.svg',
       alt: 'Geometric architectural lines with warm light and cool shadow',
       tall: false,
     },
@@ -279,6 +285,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/cathedral-pines-640.webp',
       full: 'assets/wallpapers/cathedral-pines-1280.webp',
+      high: 'assets/wallpapers/high/cathedral-pines.webp',
       alt: 'Cathedral Pines — bundled Nook forest wallpaper',
       tall: false,
     },
@@ -290,6 +297,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/site/assets/wallpapers',
       thumb: 'assets/wallpapers/abstract-tides.svg',
       full: 'assets/wallpapers/abstract-tides.svg',
+      high: 'assets/wallpapers/abstract-tides.svg',
       alt: 'Abstract teal and amber flowing waves on a dark background',
       tall: true,
     },
@@ -301,6 +309,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/quiet-woods-640.webp',
       full: 'assets/wallpapers/quiet-woods-1280.webp',
+      high: 'assets/wallpapers/high/quiet-woods.webp',
       alt: 'Quiet Woods — bundled Nook woodland wallpaper',
       tall: true,
     },
@@ -312,6 +321,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/site/assets/wallpapers',
       thumb: 'assets/wallpapers/seasonal-ember.svg',
       full: 'assets/wallpapers/seasonal-ember.svg',
+      high: 'assets/wallpapers/seasonal-ember.svg',
       alt: 'Layered autumn hills in ember orange, plum and warm gold',
       tall: false,
     },
@@ -323,6 +333,7 @@
       sourceUrl: 'https://github.com/parenthesis-in/nook/tree/master/public/wallpapers',
       thumb: 'assets/wallpapers/high-pass-640.webp',
       full: 'assets/wallpapers/high-pass-1280.webp',
+      high: 'assets/wallpapers/high/high-pass.webp',
       alt: 'High Pass — bundled Nook mountain pass wallpaper',
       tall: false,
     },
@@ -505,6 +516,7 @@
     const titleEl = lightbox.querySelector('[data-lightbox-title]');
     const metaEl = lightbox.querySelector('[data-lightbox-meta]');
     const sourceLink = lightbox.querySelector('[data-lightbox-source]');
+    const copyBtn = lightbox.querySelector('[data-lightbox-copy]');
     const closeBtn = lightbox.querySelector('[data-lightbox-close]');
     const prevBtn = lightbox.querySelector('[data-lightbox-prev]');
     const nextBtn = lightbox.querySelector('[data-lightbox-next]');
@@ -522,6 +534,12 @@
       metaEl.textContent = `${item.category} · ${item.sourceName}`;
       sourceLink.href = item.sourceUrl;
       sourceLink.setAttribute('aria-label', `View original source for ${item.title} (opens in a new tab)`);
+      if (copyBtn) {
+        copyBtn.dataset.copyUrl = assetUrl(item.high);
+        copyBtn.classList.remove('is-copied');
+        const label = copyBtn.querySelector('.copy-label');
+        if (label) label.textContent = 'Copy high-res URL';
+      }
     };
 
     const open = (index, trigger) => {
@@ -551,18 +569,33 @@
         loading: 'lazy',
         decoding: 'async',
       });
-      const card = el('button', {
+      const openBtn = el('button', {
         type: 'button',
-        className: `gallery-card${item.tall ? ' tall' : ''}`,
+        className: 'gallery-open',
         'aria-label': `Open larger preview of ${item.title}`,
+      }, [img]);
+      const copyBtnCard = el('button', {
+        type: 'button',
+        className: 'copy-btn',
+        'data-copy-url': assetUrl(item.high),
+        'aria-label': `Copy highest-quality image URL for ${item.title}`,
+        title: 'Copy highest-quality image URL',
       }, [
-        img,
+        el('span', { className: 'copy-label', text: 'Copy URL' }),
+      ]);
+      const card = el('article', {
+        className: `gallery-card${item.tall ? ' tall' : ''}`,
+      }, [
+        openBtn,
         el('div', { className: 'gallery-card-caption' }, [
           el('div', {}, [el('strong', { text: item.title }), el('span', { text: item.sourceName })]),
-          el('span', { className: 'chip', text: item.category }),
+          el('div', { className: 'gallery-card-actions' }, [
+            el('span', { className: 'chip', text: item.category }),
+            copyBtnCard,
+          ]),
         ]),
       ]);
-      card.addEventListener('click', () => open(index, card));
+      openBtn.addEventListener('click', () => open(index, openBtn));
       cards.push(card);
     });
     gallery.replaceChildren(...cards);

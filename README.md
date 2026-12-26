@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/20cc0c1a-794f-4a81-9b91-e87ceed08d48
 
 The video source file is also stored in [`store/nook-install-guide.mp4`](store/nook-install-guide.mp4).
 
-## Public showcase website
+## Public website
 
 The public Nook website lives in [`site/`](site/) — completely separate from the extension build. It includes the product overview, feature documentation, getting-started guide, wallpaper directory and resource hub, and is plain HTML, CSS and vanilla JavaScript.
 

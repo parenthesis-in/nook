@@ -121,12 +121,72 @@
     });
   }
 
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      /* fall through to legacy copy */
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function initCopyButtons() {
+    document.addEventListener('click', async (event) => {
+      const btn = event.target.closest('button[data-copy-url]');
+      if (!btn) return;
+      const raw = btn.dataset.copyUrl;
+      if (!raw) return;
+      let url;
+      try {
+        url = new URL(raw, window.location.href).href;
+      } catch {
+        return;
+      }
+      const label = btn.querySelector('.copy-label') || btn;
+      if (!btn.dataset.copyLabel) btn.dataset.copyLabel = label.textContent;
+      const ok = await copyText(url);
+      btn.classList.toggle('is-copied', ok);
+      label.textContent = ok ? 'Copied!' : 'Copy failed';
+      btn.setAttribute(
+        'title',
+        ok ? `Copied highest-quality URL: ${url}` : 'Could not copy automatically — open the preview and copy the image URL manually.',
+      );
+      window.clearTimeout(Number(btn.dataset.copyTimer || 0));
+      const timer = window.setTimeout(() => {
+        btn.classList.remove('is-copied');
+        label.textContent = btn.dataset.copyLabel;
+        btn.setAttribute('title', 'Copy highest-quality image URL');
+        delete btn.dataset.copyTimer;
+      }, 2000);
+      btn.dataset.copyTimer = String(timer);
+    });
+  }
+
   function init() {
     initTheme();
     initHeader();
     initReveal();
     initBackToTop();
     initYear();
+    initCopyButtons();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
