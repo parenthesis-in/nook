@@ -31,10 +31,11 @@ export const WALLPAPER_ADJUSTMENTS_DEFAULT: WallpaperAdjustments = {
 export const DEFAULT_WIDGETS: Record<WidgetId, WidgetLayout> = {
   tasks: { visible: true, rail: 'left', order: 0 },
   focusTimer: { visible: true, rail: 'right', order: 0 },
+  topSites: { visible: true, rail: 'left', order: 1 },
   notes: { visible: false, rail: 'right', order: 1 },
-  countdowns: { visible: false, rail: 'left', order: 1 },
+  countdowns: { visible: false, rail: 'left', order: 2 },
   soundscapes: { visible: false, rail: 'right', order: 2 },
-  tabGroups: { visible: false, rail: 'left', order: 2 },
+  tabGroups: { visible: false, rail: 'left', order: 3 },
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -269,6 +270,7 @@ export const SOUND_DEFS: SoundDef[] = [
 export const WIDGET_META: Record<WidgetId, { name: string; description: string }> = {
   tasks: { name: "Today's Tasks", description: 'Active list, quick add and check-offs' },
   focusTimer: { name: 'Focus Timer', description: 'Pomodoro or Flowtime at a glance' },
+  topSites: { name: 'Frequently visited', description: 'Chrome’s top sites, read locally' },
   notes: { name: 'Scratchpad', description: 'Quick capture into your most recent note' },
   countdowns: { name: 'Countdowns', description: 'Upcoming milestones with a live count' },
   soundscapes: { name: 'Sound Mixer', description: 'Quick controls for your ambient mix' },

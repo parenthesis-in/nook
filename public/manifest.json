@@ -37,7 +37,8 @@
     "offscreen",
     "notifications",
     "bookmarks",
-    "tabGroups"
+    "tabGroups",
+    "topSites"
   ],
   "optional_host_permissions": [
     "*://*/*"

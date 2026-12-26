@@ -267,7 +267,7 @@ export interface BalanceSettings {
   workGroupIds: number[];
 }
 
-export type WidgetId = 'tasks' | 'focusTimer' | 'notes' | 'countdowns' | 'soundscapes' | 'tabGroups';
+export type WidgetId = 'tasks' | 'focusTimer' | 'topSites' | 'notes' | 'countdowns' | 'soundscapes' | 'tabGroups';
 
 export interface WidgetLayout {
   visible: boolean;

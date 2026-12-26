@@ -2,6 +2,7 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  Compass,
   Eye,
   Hourglass,
   Image as ImageIcon,
@@ -23,13 +24,14 @@ import { SettingsPage, SettingsSection } from './parts';
 const WIDGET_ICONS: Record<WidgetId, React.ReactNode> = {
   tasks: <ListTodo size={16} />,
   focusTimer: <Timer size={16} />,
+  topSites: <Compass size={16} />,
   notes: <StickyNote size={16} />,
   countdowns: <Hourglass size={16} />,
   soundscapes: <Volume2 size={16} />,
   tabGroups: <Rocket size={16} />,
 };
 
-const WIDGET_ORDER: WidgetId[] = ['tasks', 'focusTimer', 'notes', 'countdowns', 'soundscapes', 'tabGroups'];
+const WIDGET_ORDER: WidgetId[] = ['tasks', 'focusTimer', 'topSites', 'notes', 'countdowns', 'soundscapes', 'tabGroups'];
 
 export function AppearanceTab() {
   const layout = useApp((s) => s.settings.layout);

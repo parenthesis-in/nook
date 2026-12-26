@@ -5,6 +5,7 @@ import { WIDGET_META } from '../../shared/defaults';
 import type { WidgetId } from '../../shared/types';
 import { TasksWidget } from './TasksWidget';
 import { FocusTimerWidget } from './FocusTimerWidget';
+import { TopSitesWidget } from './TopSitesWidget';
 import { NotesWidget } from './NotesWidget';
 import { CountdownsWidget } from './CountdownsWidget';
 import { SoundWidget } from './SoundWidget';
@@ -13,6 +14,7 @@ import { LaunchersWidget } from './LaunchersWidget';
 const WIDGET_COMPONENTS: Record<WidgetId, ComponentType> = {
   tasks: TasksWidget,
   focusTimer: FocusTimerWidget,
+  topSites: TopSitesWidget,
   notes: NotesWidget,
   countdowns: CountdownsWidget,
   soundscapes: SoundWidget,
