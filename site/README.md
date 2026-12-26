@@ -99,6 +99,8 @@ const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX'; // replace with your GA4 Measurement I
 
 While the placeholder is present, no Google Analytics script or request is loaded. Once configured, outbound/CTA events are sent as `nook_release_click`, `nook_github_click`, `nook_cta_click`, and `nook_contact_click`; mark any of these as conversions in GA4 if you want conversion reporting. The Privacy Policy and Cookie & Storage Policy already describe the optional GA4 cookies and data processing.
 
+For GitHub Pages deployments, the workflow reads the `GA_MEASUREMENT_ID` repository or `github-pages` environment secret and injects it into `site/js/analytics.js` in the build artifact before upload. For Cloudflare Pages, add `GA_MEASUREMENT_ID` as a Cloudflare environment variable and run the same injection step in the build command (or set the ID directly in `site/js/analytics.js`).
+
 ## Updating content
 
 ### Wallpaper sources and gallery
