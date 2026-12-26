@@ -26,7 +26,7 @@ npm run package
 `public/manifest.json`, checks required files exist, and produces:
 
 ```
-release/nook-1.2.3.zip
+release/nook-1.2.4.zip
 ```
 
 The ZIP has `manifest.json` at its root (required by the Web Store) and contains no dev dependencies or source maps.
@@ -36,14 +36,14 @@ It also prints the SHA-256 for your records. If you change the version, bump it 
 Quick manual sanity check before uploading (optional):
 
 ```bash
-unzip -l release/nook-1.2.3.zip | head -20
+unzip -l release/nook-1.2.4.zip | head -20
 ```
 
 ## 2. Upload the new item
 
 1. Open https://chrome.google.com/webstore/devconsole → **Add new item** (or click your existing item).
-2. Upload `release/nook-1.2.3.zip`.
-3. In the item's **Build** tab, check that the version shows `1.2.3` and that there are no manifest warnings.
+2. Upload `release/nook-1.2.4.zip`.
+3. In the item's **Build** tab, check that the version shows `1.2.4` and that there are no manifest warnings.
 
 ## 3. Fill in the Store listing tab
 
@@ -91,7 +91,7 @@ Use `store/privacy-practices.md`:
 - [ ] Developer account registered and verified
 - [ ] Privacy policy hosted at a public HTTPS URL
 - [ ] `npm run typecheck` passes
-- [ ] `npm run package` created `release/nook-1.2.3.zip`
+- [ ] `npm run package` created `release/nook-1.2.4.zip`
 - [ ] ZIP uploaded and manifest version verified in Developer Dashboard
 - [ ] Store listing copy + 5 screenshots + promo tile uploaded
 - [ ] Privacy practices fields / permission justifications / remote code = No filled in

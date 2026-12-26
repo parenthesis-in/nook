@@ -20,7 +20,8 @@ to links — combining tasks, notes, timers, wallpapers and an optional site blo
 | `offscreen` | Runs the bundled SQLite WebAssembly worker required for the local OPFS database, and plays the locally synthesized completion chime. Offscreen document loads only extension-owned scripts; no remote content. |
 | `notifications` | Optional desktop notification when a focus block or break completes (can be disabled in Timer settings). |
 | `bookmarks` | Read-only bookmarks viewer inside Nook's Bookmarks dialog; Nook does not modify bookmarks. |
-| `topSites` | Populates the optional "Frequently visited" home widget with Chrome's local top-sites list. The list is read on-device only, never sent to the developer or any third party, and no favicons or page data are fetched over the network. The widget can be hidden in Settings → Appearance. |
+| `topSites` | Populates the optional "Frequently visited" home widget with Chrome's local top-sites list (top 5 sites). The list is read on-device only, never sent to the developer or any third party. The widget can be hidden in Settings → Appearance. |
+| `favicon` | Displays each top site's favicon in the Frequently visited widget using Chrome's built-in `_favicon` endpoint (local browser favicon cache). Nook does not query third-party favicon services; missing icons fall back to a locally drawn monogram. |
 | Optional host permissions `*://*/*` | Requested at runtime only for a specific site when the user chooses it: adding a domain to the Focus Blocker, connecting a weather provider, saving a JSON metric feed endpoint, or fetching a photo from an image URL. No host access is requested at install. |
 
 ### Remote code
@@ -76,8 +77,9 @@ Additional data-handling statements:
    Preview; the revision history pane appears on the right.
 4. **Focus timer & stats:** on the home page press "Start focus" on the Focus Timer card; pause/reset or use the dock's
    Focus Mode button. Stats modal shows local aggregates.
-4b. **Frequently visited:** the home rail includes a Frequently visited widget populated from Chrome's local top-sites
-   list (no network requests; monogram icons are drawn locally). It can be hidden or moved in Settings → Appearance.
+4b. **Frequently visited:** the home rail includes a Frequently visited widget showing up to 5 top sites from Chrome's
+   local top-sites list with favicons loaded through Chrome's built-in `_favicon` endpoint (falling back to local
+   monograms). It can be hidden or moved in Settings → Appearance.
 5. **Wallpapers:** dock → Wallpapers. Select a bundled wallpaper or upload a JPG/PNG/WebP/AVIF file. "From URL" fetches
    a direct image URL after Chrome asks for permission to that specific site. All images are saved locally in OPFS.
 6. **Focus Blocker (optional host permission):** Settings → Focus Blocker → enable, add `example.com`, choose

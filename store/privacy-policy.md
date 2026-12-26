@@ -58,9 +58,11 @@ automatically — you review and send it from your own email app.
 - **offscreen** — run the local SQLite WebAssembly worker and play the locally synthesized completion chime.
 - **notifications** — optional desktop notifications when a focus block completes.
 - **bookmarks** — read-only bookmarks viewer in Nook's Bookmarks dialog.
-- **topSites** — reads Chrome's local top-sites list to display the optional Frequently visited widget on the new-tab
-  page. This data stays on your device, is never sent to the developer or any third party, and the widget can be hidden
-  in Settings → Appearance.
+- **topSites** — reads Chrome's local top-sites list (top 5 sites) to display the optional Frequently visited widget on
+  the new-tab page. This data stays on your device, is never sent to the developer or any third party, and the widget can
+  be hidden in Settings → Appearance.
+- **favicon** — loads favicons for those top sites from Chrome's built-in local `_favicon` endpoint. Nook does not
+  request favicons from third-party services; if an icon is unavailable, a locally drawn monogram is shown.
 - **optional host permissions** — requested only for the specific site you choose for blocker, weather, metric or
   photo-URL features.
 

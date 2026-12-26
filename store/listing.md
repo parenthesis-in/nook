@@ -35,7 +35,7 @@ lives in a real SQLite database inside your browser profile — no accounts, no 
 • Multiple task lists with Today, Inbox and Done system lists, subtasks, priorities, due dates, recurring tasks and
   drag reordering
 • Markdown-lite notes with live preview, checklists, pinning, full-text search (FTS5) and local revision history
-• Frequently visited pages widget using Chrome's local top-sites list (on-device only, never uploaded)
+• Frequently visited pages widget showing your top 5 sites with favicons from Chrome's local top-sites list (on-device only, never uploaded)
 • Countdowns pinned above the clock, tab stash for setting aside a busy window, tab launchers, quick links and a
   read-only bookmarks viewer
 • Metrics tracker with history sparklines and optional JSON endpoint polling

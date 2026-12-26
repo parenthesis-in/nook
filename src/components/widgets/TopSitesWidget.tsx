@@ -4,7 +4,7 @@ import { useApp } from '../../app/store';
 import { isExtension, prettyHost } from '../../app/platform';
 import { hueForString, monogramFor } from '../../app/browser';
 
-const MAX_SITES = 6;
+const MAX_SITES = 5;
 
 interface TopSite {
   url: string;
@@ -40,6 +40,16 @@ export function TopSitesWidget() {
   const [sites, setSites] = useState<TopSite[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [iconState, setIconState] = useState<Record<string, 'loaded' | 'failed'>>({});
+
+  const faviconUrlFor = (url: string): string | null => {
+    if (!isExtension || !chrome.runtime?.getURL) return null;
+    try {
+      return `${chrome.runtime.getURL('/_favicon/')}?pageUrl=${encodeURIComponent(url)}&size=32`;
+    } catch {
+      return null;
+    }
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -115,29 +125,50 @@ export function TopSitesWidget() {
         </div>
       ) : (
         <div className="freq-rows" role="list">
-          {sites.map((site) => (
-            <button
-              key={site.url}
-              type="button"
-              className="freq-row"
-              role="listitem"
-              onClick={() => void openUrl(site.url)}
-              title={`${site.title} — ${site.url}`}
-            >
-              <span
-                className="freq-mono"
-                style={{ background: `hsl(${hueForString(site.url)} 34% 42%)` }}
-                aria-hidden="true"
+          {sites.map((site) => {
+            const faviconUrl = faviconUrlFor(site.url);
+            const state = iconState[site.url];
+            const iconLoaded = state === 'loaded';
+            const showFavicon = Boolean(faviconUrl) && state !== 'failed';
+            return (
+              <button
+                key={site.url}
+                type="button"
+                className="freq-row"
+                role="listitem"
+                onClick={() => void openUrl(site.url)}
+                title={`${site.title} — ${site.url}`}
               >
-                {monogramFor(site.title, site.url)}
-              </span>
-              <span className="freq-main">
-                <span className="freq-title truncate">{site.title}</span>
-                <span className="freq-host truncate">{prettyHost(site.url)}</span>
-              </span>
-              <ExternalLink className="freq-open" aria-hidden="true" />
-            </button>
-          ))}
+                <span
+                  className={`freq-mono ${iconLoaded ? 'has-favicon' : ''}`}
+                  style={iconLoaded ? undefined : { background: `hsl(${hueForString(site.url)} 34% 42%)` }}
+                  aria-hidden="true"
+                >
+                  {!iconLoaded && <span className="freq-fallback">{monogramFor(site.title, site.url)}</span>}
+                  {showFavicon && (
+                    <img
+                      className="freq-favicon"
+                      src={faviconUrl as string}
+                      alt=""
+                      width={18}
+                      height={18}
+                      loading="lazy"
+                      draggable={false}
+                      onLoad={() =>
+                        setIconState((prev) => (prev[site.url] === 'loaded' ? prev : { ...prev, [site.url]: 'loaded' }))
+                      }
+                      onError={() => setIconState((prev) => ({ ...prev, [site.url]: 'failed' }))}
+                    />
+                  )}
+                </span>
+                <span className="freq-main">
+                  <span className="freq-title truncate">{site.title}</span>
+                  <span className="freq-host truncate">{prettyHost(site.url)}</span>
+                </span>
+                <ExternalLink className="freq-open" aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
       )}
 
