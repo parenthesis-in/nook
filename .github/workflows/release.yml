@@ -1,0 +1,85 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-master
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Package extension
+        run: npm run package
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — skipping publish."
+            echo "### Release $TAG already exists — skipped" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          ZIP="release/nook-${VERSION}.zip"
+          SHA256=$(sha256sum "$ZIP" | awk '{print $1}')
+          cat > release-notes.md <<EOF
+          Nook v${VERSION} — automatic release from \`${GITHUB_SHA}\`.
+
+          ## Install (developer / unpacked)
+          1. Download and unzip \`nook-${VERSION}.zip\`
+          2. Open \`chrome://extensions\`, enable Developer mode, click **Load unpacked** and select the unzipped folder
+          3. Open a new tab
+
+          Chrome Web Store submission docs live in \`store/\`.
+
+          ## Notes
+          - Requires Chrome/Edge/Brave/Arc 116+ (Manifest V3)
+          - Local-first: no accounts, no telemetry; optional network features are opt-in
+          - SHA-256 of \`nook-${VERSION}.zip\`: \`${SHA256}\`
+          EOF
+
+          gh release create "$TAG" "$ZIP" \
+            --target "$GITHUB_SHA" \
+            --title "Nook v${VERSION}" \
+            --notes-file release-notes.md \
+            --latest
+
+          echo "### Published [Nook $TAG](https://github.com/${{ github.repository }}/releases/tag/$TAG) — SHA-256 \`${SHA256}\`" >> "$GITHUB_STEP_SUMMARY"
