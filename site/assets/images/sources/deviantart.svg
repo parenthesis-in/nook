@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="deviantart abstract preview">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1a2a24"/><stop offset=".55" stop-color="#2c7a62"/><stop offset="1" stop-color="#b3e36b"/></linearGradient>
+    <radialGradient id="glow" cx=".75" cy=".2" r=".8"><stop stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".07"/></feComponentTransfer></filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#g)"/>
+  <rect width="800" height="450" fill="url(#glow)"/>
+  
+      <g opacity=".88">
+        <ellipse cx="400" cy="225" rx="150" ry="72" fill="#1a2a24" transform="rotate(25 400 225)"/>
+        <ellipse cx="400" cy="225" rx="150" ry="72" fill="#2c7a62" transform="rotate(-35 400 225)"/>
+        <ellipse cx="400" cy="225" rx="150" ry="72" fill="#b3e36b" transform="rotate(90 400 225)" opacity=".7"/>
+      </g>
+  <rect width="800" height="450" filter="url(#grain)" opacity=".55"/>
+  <rect x="0" y="0" width="800" height="450" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="1"/>
+</svg>

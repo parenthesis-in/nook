@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nook — Your space. Your focus. Your day.</title>
+  <meta name="description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
+  <link rel="canonical" href="https://parenthesis-in.github.io/nook/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nook">
+  <meta property="og:title" content="Nook — Your space. Your focus. Your day.">
+  <meta property="og:description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
+  <meta property="og:url" content="https://parenthesis-in.github.io/nook/">
+  <meta property="og:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nook — Your space. Your focus. Your day.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nook — Your space. Your focus. Your day.">
+  <meta name="twitter:description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
+  <meta name="twitter:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta name="theme-color" content="#0b1016">
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/icon32.png">
+  <link rel="icon" type="image/png" sizes="128x128" href="./assets/icons/icon128.png">
+  <link rel="apple-touch-icon" href="./assets/icons/icon128.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('nook-site-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="container nav-wrap">
+    <a class="brand" href="./index.html" aria-label="Nook home">
+      <img src="./assets/icons/logo.svg" alt="" width="36" height="36">
+      <span>Nook</span>
+      <small>Public showcase</small>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="primary-nav" data-nav-links>
+        <li><a class="nav-link" href="./index.html#overview" aria-current="page">Overview</a></li>
+        <li><a class="nav-link" href="./pages/features.html">Features</a></li>
+        <li><a class="nav-link" href="./pages/wallpapers.html">Wallpapers</a></li>
+        <li><a class="nav-link" href="./pages/resources.html">Resources</a></li>
+        <li><a class="nav-link" href="./pages/guide.html">Guide</a></li>
+        <li><a class="nav-link" href="https://github.com/parenthesis-in/nook" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="./pages/features.html">Explore Nook</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Nook · Local-first new tab</div>
+        <h1 id="hero-title">Your browser deserves a <span class="text-gradient">better beginning.</span></h1>
+        <p class="lead">Nook transforms your new tab into a personal space for focus, daily planning, quick access, and inspiration.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./pages/features.html">Explore Features <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="btn" href="./pages/wallpapers.html">Browse Wallpapers <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-9 9"/></svg></a>
+        </div>
+        <div class="hero-proof">
+          <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg> Local-first by design</span>
+          <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> No account required</span>
+          <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> Chrome · Edge · Brave · Arc</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="app-frame">
+          <div class="app-frame-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="app-url">newtab · Nook v1.2.7</div>
+          </div>
+          <img
+            src="./assets/screenshots/home-1280.webp"
+            srcset="./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w"
+            sizes="(min-width: 980px) 620px, 92vw"
+            width="1280" height="800"
+            alt="Nook new-tab dashboard showing the live clock, greeting, daily tasks, focus timer, search bar and mountain wallpaper"
+            fetchpriority="high">
+        </div>
+        <div class="hero-callout c1"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Live clock &amp; date</div>
+        <div class="hero-callout c2 hero-weather">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="M20 12h2"/><path d="M19.1 4.9l-1.4 1.4"/><path d="M15.9 12.4a4.5 4.5 0 0 0-7.8 2.2A3.5 3.5 0 0 0 9 21h7a4 4 0 0 0 .8-7.9"/></svg>
+          <span><strong>Weather · opt-in</strong><small>21° · Partly cloudy</small></span>
+        </div>
+        <div class="hero-callout c3"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg> Focus timer &amp; tasks</div>
+        <p class="hero-caption">Actual Nook dashboard screenshot. Optional widgets such as weather appear after you enable them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="overview" aria-labelledby="overview-title">
+    <div class="container">
+      <div class="section-head centered" data-reveal>
+        <div class="eyebrow">The idea</div>
+        <h2 id="overview-title">Everything you need. Nothing you don’t.</h2>
+        <p class="lead">Nook is designed to feel like a small personal workspace, not another crowded productivity dashboard. It gives your day a calm starting point and keeps the rest out of the way.</p>
+      </div>
+      <div class="philosophy-grid">
+        <article class="card philosophy-card" data-reveal>
+          <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18"/><path d="M9 10v10"/></svg></span>
+          <h3>Your personal space</h3>
+          <p>Your wallpaper, clock, accent palette and widgets live together on one quiet surface. Rearrange the rails, hide what you don’t use and make the page feel unmistakably yours.</p>
+        </article>
+        <article class="card philosophy-card" data-reveal>
+          <span class="icon-tile teal"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></span>
+          <h3>Your daily command center</h3>
+          <p>Today’s priorities, search, frequently visited sites, a focus timer and quick links sit within easy reach — so you can start the day without opening five other tabs.</p>
+        </article>
+        <article class="card philosophy-card" data-reveal>
+          <span class="icon-tile"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15 5 18 2 20 2c0 2-3 5-4.1 10.2A7 7 0 0 1 11 20Z"/><path d="M2 21c0-4 3-8 9-9"/></svg></span>
+          <h3>Your distraction-free environment</h3>
+          <p>A Pomodoro or Flowtime timer, Focus Mode, ambient sound mixer, Balance Mode and an optional site blocker help protect your attention when it matters.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div class="eyebrow">Feature tour</div>
+        <h2 id="features-title">Small surface. Thoughtful depth.</h2>
+        <p class="lead">The essentials of a focused new tab, built to work offline and stay out of your way. Every feature below is part of Nook 1.2.7.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook dashboard with movable widgets on the left and right rails">
+          </div>
+          <div class="feature-body">
+            <h3>Personalized Dashboard</h3>
+            <p>A customizable homepage that brings tasks, focus, notes, countdowns and more into one place — with movable widget rails and a dock you can arrange.</p>
+            <span class="feature-meta">Personalization</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img class="crop-clock" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Close-up of the large Nook clock">
+          </div>
+          <div class="feature-body">
+            <h3>Live Clock &amp; Date</h3>
+            <p>A beautiful, real-time clock with date, personalized greeting and optional 24-hour time, seconds and week number.</p>
+            <span class="feature-meta">Personalization</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <div class="mini-visual" aria-hidden="true">
+              <span class="mini-pill"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="M20 12h2"/><path d="M19.1 4.9l-1.4 1.4"/><path d="M15.9 12.4a4.5 4.5 0 0 0-7.8 2.2A3.5 3.5 0 0 0 9 21h7a4 4 0 0 0 .8-7.9"/></svg> Weather · optional</span>
+              <div class="mini-big">21°</div>
+              <div style="font-size:.74rem;color:var(--muted)">Partly cloudy · Local forecast</div>
+              <div class="mini-row"><span class="mini-dot"></span> Off by default</div>
+            </div>
+          </div>
+          <div class="feature-body">
+            <h3>Weather</h3>
+            <p>An optional top-bar weather pill using Open-Meteo or OpenWeatherMap. Choose a city or detect your current location after granting permission.</p>
+            <span class="feature-meta">Optional network feature</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img src="./assets/screenshots/tasks-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook task board with lists, priorities and due dates">
+          </div>
+          <div class="feature-body">
+            <h3>Daily Tasks</h3>
+            <p>A lightweight task area for today’s priorities, with multiple lists, subtasks, due dates, recurrence and drag reordering when you need more room.</p>
+            <span class="feature-meta">Productivity</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img class="crop-sites" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Crop of Nook showing task and frequently visited widgets">
+          </div>
+          <div class="feature-body">
+            <h3>Frequently Visited</h3>
+            <p>Quick access to your top five Chromium top sites with favicons loaded locally from Chrome — on-device only and never uploaded.</p>
+            <span class="feature-meta">Quick access · Extension</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img src="./assets/screenshots/focus-mode-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook Focus Mode with timer and ambient sound controls">
+          </div>
+          <div class="feature-body">
+            <h3>Focus Timer</h3>
+            <p>A Pomodoro-style timer with short and long breaks — or switch to Flowtime — plus Focus Mode, notifications, a chime and an ambient sound mixer.</p>
+            <span class="feature-meta">Focus &amp; wellbeing</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img class="crop-search" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Crop of the Nook top bar showing the search field">
+          </div>
+          <div class="feature-body">
+            <h3>Search Integration</h3>
+            <p>Search from the top bar using Google, DuckDuckGo, Brave, Kagi, Perplexity or a custom URL — and press ⌘/Ctrl+K to search locally.</p>
+            <span class="feature-meta">Quick access</span>
+          </div>
+        </article>
+        <article class="card feature-card" data-reveal>
+          <div class="feature-thumb">
+            <img src="./assets/screenshots/wallpapers-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook wallpaper library with rotation and adjustments">
+          </div>
+          <div class="feature-body">
+            <h3>Dynamic Wallpapers</h3>
+            <p>Personalize the background with six bundled starters, your own uploads or an image from a direct URL, with rotation and live adjustments.</p>
+            <span class="feature-meta">Personalization</span>
+          </div>
+        </article>
+      </div>
+      <div class="section-foot">
+        <a class="btn" href="./pages/features.html">Read the full feature guide <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head centered" data-reveal>
+        <div class="eyebrow">How Nook works</div>
+        <h2 id="how-title">A calmer start in three small steps.</h2>
+        <p class="lead">No setup marathon. Nook opens in a new tab, keeps your data on your device and lets you shape the page as you go.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="card step-card" data-reveal>
+          <div class="step-preview p1">
+            <img src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook opening as a new tab">
+            <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> New tab ready</span>
+          </div>
+          <div>
+            <div class="step-head"><span class="step-num">1</span><h3>Open Nook</h3></div>
+            <p>Once installed, every new tab becomes Nook. It paints instantly from a local snapshot and hydrates from SQLite in the background.</p>
+          </div>
+        </article>
+        <article class="card step-card" data-reveal>
+          <div class="step-preview p2">
+            <img src="./assets/screenshots/wallpapers-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook wallpaper and appearance controls">
+            <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg> Make it yours</span>
+          </div>
+          <div>
+            <div class="step-head"><span class="step-num">2</span><h3>Personalize your space</h3></div>
+            <p>Choose a wallpaper, accent palette, font pairing and widgets. Move cards between rails or hide the ones you don’t need.</p>
+          </div>
+        </article>
+        <article class="card step-card" data-reveal>
+          <div class="step-preview p3">
+            <img src="./assets/screenshots/focus-mode-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook Focus Mode with a running timer">
+            <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg> Start focused</span>
+          </div>
+          <div>
+            <div class="step-head"><span class="step-num">3</span><h3>Start your day</h3></div>
+            <p>Add a few priorities, begin a focus block and keep frequently visited sites close. Your day stays in one quiet corner.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="wallpapers" aria-labelledby="wallpapers-title">
+    <div class="container">
+      <div class="section-head centered" data-reveal>
+        <div class="eyebrow">Wallpaper gallery</div>
+        <h2 id="wallpapers-title">A backdrop for every mood.</h2>
+        <p class="lead">A few favorites from Nook’s bundled starter collection and original showcase artwork across eight visual themes.</p>
+      </div>
+      <div class="wallpaper-grid" data-reveal>
+        <a class="wall-tile wide" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/first-light-1280.webp" width="1280" height="720" loading="lazy" decoding="async" alt="First Light — soft mountain landscape preview">
+          <span class="wall-tile-caption"><span><strong>First Light</strong><span class="wall-sub">Nook starter library</span></span><span class="wall-tag">Nature</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/minimal-arches.svg" width="640" height="360" loading="lazy" decoding="async" alt="Quiet Arches — warm minimalist arch artwork">
+          <span class="wall-tile-caption"><span><strong>Quiet Arches</strong><span class="wall-sub">Nook showcase artwork</span></span><span class="wall-tag">Minimal</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/high-pass-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="High Pass — mountain pass wallpaper preview">
+          <span class="wall-tile-caption"><span><strong>High Pass</strong><span class="wall-sub">Nook starter library</span></span><span class="wall-tag">Mountains</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/abstract-tides.svg" width="640" height="360" loading="lazy" decoding="async" alt="Tidal Motion — abstract teal and amber waves">
+          <span class="wall-tile-caption"><span><strong>Tidal Motion</strong><span class="wall-sub">Nook showcase artwork</span></span><span class="wall-tag">Abstract</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/architecture-lines.svg" width="640" height="360" loading="lazy" decoding="async" alt="Sunlit Geometry — architectural lines in warm light">
+          <span class="wall-tile-caption"><span><strong>Sunlit Geometry</strong><span class="wall-sub">Nook showcase artwork</span></span><span class="wall-tag">Architecture</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/space-phases.svg" width="640" height="360" loading="lazy" decoding="async" alt="Orbital Light — stylised planet and starfield">
+          <span class="wall-tile-caption"><span><strong>Orbital Light</strong><span class="wall-sub">Nook showcase artwork</span></span><span class="wall-tag">Space</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/seasonal-ember.svg" width="640" height="360" loading="lazy" decoding="async" alt="Ember Season — autumn hills in warm orange and plum">
+          <span class="wall-tile-caption"><span><strong>Ember Season</strong><span class="wall-sub">Nook showcase artwork</span></span><span class="wall-tag">Seasonal</span></span>
+        </a>
+        <a class="wall-tile" href="./pages/wallpapers.html">
+          <img src="./assets/wallpapers/sea-of-clouds-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="Sea of Clouds — landscape wallpaper preview">
+          <span class="wall-tile-caption"><span><strong>Sea of Clouds</strong><span class="wall-sub">Nook starter library</span></span><span class="wall-tag">Landscapes</span></span>
+        </a>
+      </div>
+      <p class="showcase-note">Bundled Nook previews and original showcase illustrations. External wallpaper sites are listed in the directory with their own licenses.</p>
+      <div class="section-foot">
+        <a class="btn btn-primary" href="./pages/wallpapers.html">Explore wallpaper resources <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section page-cta">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <div>
+          <div class="eyebrow">Ready when you are</div>
+          <h2>Make every new tab count.</h2>
+          <p>Create a browser experience that feels like your own. Nook is free, local-first and ready when you open your next tab.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="./pages/features.html">Explore Nook <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="btn" href="https://github.com/parenthesis-in/nook" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="./index.html">
+          <img src="./assets/icons/logo.svg" alt="" width="36" height="36" loading="lazy">
+          <span>Nook</span>
+        </a>
+        <p><strong>Your space. Your focus. Your day.</strong> A quiet, local-first new-tab dashboard for planning, focus and the links you use every day.</p>
+        <p class="footer-note">Nook does not host or redistribute third-party wallpapers. Preview artwork comes from Nook’s bundled starter library or original artwork created for this showcase; external wallpaper sites keep their own licenses and terms.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="./index.html">Home</a></li>
+          <li><a href="./pages/features.html">Features</a></li>
+          <li><a href="./pages/wallpapers.html">Wallpapers</a></li>
+          <li><a href="./pages/resources.html">Resources</a></li>
+          <li><a href="./pages/guide.html">Guide</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Nook project</h3>
+        <ul>
+          <li><a href="https://github.com/parenthesis-in/nook" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
+          <li><a href="https://github.com/parenthesis-in/nook/issues" target="_blank" rel="noopener noreferrer">Report an Issue ↗</a></li>
+          <li><a href="https://github.com/parenthesis-in/nook/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release ↗</a></li>
+          <li><a href="mailto:parenthesis.in@gmail.com">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Wallpaper sources</h3>
+        <ul>
+          <li><a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash ↗</a></li>
+          <li><a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">Pexels ↗</a></li>
+          <li><a href="https://wallhaven.cc/" target="_blank" rel="noopener noreferrer">Wallhaven ↗</a></li>
+          <li><a href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Images ↗</a></li>
+          <li><a href="https://www.esa.int/ESA_Multimedia/Images" target="_blank" rel="noopener noreferrer">ESA Multimedia ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Nook · Parenthesis India Tech Solutions</span>
+      <span>Version 1.2.7 · Last updated December 2026</span>
+    </div>
+  </div>
+</footer>
+<script src="./js/main.js" defer></script>
+
+</body>
+</html>
