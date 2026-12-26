@@ -29,13 +29,16 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Inject Google Analytics ID
-        if: ${{ secrets.GA_MEASUREMENT_ID != '' }}
         env:
           GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
         run: |
           node - <<'NODE'
           const fs = require('fs');
           const id = (process.env.GA_MEASUREMENT_ID || '').trim();
+          if (!id) {
+            console.log('GA_MEASUREMENT_ID is not configured; leaving analytics disabled.');
+            process.exit(0);
+          }
           if (!/^G-[A-Z0-9]{6,}$/.test(id)) {
             console.error('GA_MEASUREMENT_ID is not a valid GA4 Measurement ID (expected G-...).');
             process.exit(1);
