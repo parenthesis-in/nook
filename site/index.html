@@ -5,25 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nook — Your space. Your focus. Your day.</title>
   <meta name="description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
-  <link rel="canonical" href="https://parenthesis-in.github.io/nook/">
+  <link rel="canonical" href="https://nook.parenthesis.in/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nook">
   <meta property="og:title" content="Nook — Your space. Your focus. Your day.">
   <meta property="og:description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
-  <meta property="og:url" content="https://parenthesis-in.github.io/nook/">
-  <meta property="og:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta property="og:url" content="https://nook.parenthesis.in/">
+  <meta property="og:image" content="https://nook.parenthesis.in/assets/images/og-home.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Nook — Your space. Your focus. Your day.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nook — Your space. Your focus. Your day.">
   <meta name="twitter:description" content="Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.">
-  <meta name="twitter:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta name="twitter:image" content="https://nook.parenthesis.in/assets/images/og-home.jpg">
   <meta name="theme-color" content="#0b1016">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/icon32.png">
   <link rel="icon" type="image/png" sizes="128x128" href="./assets/icons/icon128.png">
   <link rel="apple-touch-icon" href="./assets/icons/icon128.png">
-  <link rel="stylesheet" href="./css/style.css">
+  <style id="critical-css">
+    html{background:#0b1016;color-scheme:dark}html[data-theme='light']{background:#f7f4ee;color-scheme:light}
+    body{margin:0;background:#0b1016;color:#f6f2ec;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+    html[data-theme='light'] body{background:#f7f4ee;color:#1c1b18}
+    *,*::before,*::after{box-sizing:border-box}img,video{max-width:100%;height:auto}
+    .site-header,.nav-wrap{height:72px}.nav-wrap{display:flex;align-items:center}
+    .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{left:12px;top:12px;width:auto;height:auto;z-index:200;padding:10px 14px;border-radius:8px;background:#e7a76c;color:#23160b;overflow:visible}
+    main{min-height:50vh}
+  </style>
+  <link rel="preload" href="./css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="./css/style.css"></noscript>
   <script>
     (() => {
       try {
@@ -38,6 +49,7 @@
       document.documentElement.classList.add('js');
     })();
   </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nook.parenthesis.in/#organization","name":"Parenthesis India Tech Solutions","url":"https://www.parenthesis.in/","sameAs":["https://github.com/parenthesis-in/nook"]},{"@type":"WebSite","@id":"https://nook.parenthesis.in/#website","url":"https://nook.parenthesis.in/","name":"Nook","description":"Nook is a calm, local-first new-tab dashboard for focus, planning and quick access.","inLanguage":"en","publisher":{"@id":"https://nook.parenthesis.in/#organization"}},{"@type":"WebPage","@id":"https://nook.parenthesis.in/#webpage","url":"https://nook.parenthesis.in/","name":"Nook — Your space. Your focus. Your day.","description":"Nook transforms your new tab into a calm, local-first personal space for focus, daily planning, quick access and inspiration.","isPartOf":{"@id":"https://nook.parenthesis.in/#website"},"about":{"@id":"https://nook.parenthesis.in/#app"},"inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nook.parenthesis.in/#app","name":"Nook","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Edge, Brave, Arc","description":"Local-first new-tab dashboard with tasks, notes, focus timer, wallpapers, frequently visited sites and optional site blocking.","url":"https://github.com/parenthesis-in/nook","downloadUrl":"https://github.com/parenthesis-in/nook/releases/latest","softwareVersion":"1.2.7","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://nook.parenthesis.in/#organization"}}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -74,7 +86,7 @@
     <div class="container hero-grid">
       <div class="hero-copy">
         <div class="eyebrow">Nook · Local-first new tab</div>
-        <h1 id="hero-title">Your browser deserves a <span class="text-gradient">better beginning.</span></h1>
+        <h1 id="hero-title">Nook: your browser deserves a <span class="text-gradient">better beginning.</span></h1>
         <p class="lead">Nook transforms your new tab into a personal space for focus, daily planning, quick access, and inspiration.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="./pages/features.html">Explore Features <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
@@ -148,7 +160,7 @@
       <div class="feature-grid">
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook dashboard with movable widgets on the left and right rails">
+            <img src="./assets/screenshots/home-640.webp" srcset="./assets/screenshots/home-480.webp 480w, ./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook dashboard with movable widgets on the left and right rails">
           </div>
           <div class="feature-body">
             <h3>Personalized Dashboard</h3>
@@ -158,7 +170,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img class="crop-clock" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Close-up of the large Nook clock">
+            <img class="crop-clock" src="./assets/screenshots/home-640.webp" srcset="./assets/screenshots/home-480.webp 480w, ./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Close-up of the large Nook clock">
           </div>
           <div class="feature-body">
             <h3>Live Clock &amp; Date</h3>
@@ -183,7 +195,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img src="./assets/screenshots/tasks-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook task board with lists, priorities and due dates">
+            <img src="./assets/screenshots/tasks-640.webp" srcset="./assets/screenshots/tasks-480.webp 480w, ./assets/screenshots/tasks-640.webp 640w, ./assets/screenshots/tasks-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook task board with lists, priorities and due dates">
           </div>
           <div class="feature-body">
             <h3>Daily Tasks</h3>
@@ -193,7 +205,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img class="crop-sites" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Crop of Nook showing task and frequently visited widgets">
+            <img class="crop-sites" src="./assets/screenshots/home-640.webp" srcset="./assets/screenshots/home-480.webp 480w, ./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Crop of Nook showing task and frequently visited widgets">
           </div>
           <div class="feature-body">
             <h3>Frequently Visited</h3>
@@ -203,7 +215,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img src="./assets/screenshots/focus-mode-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook Focus Mode with timer and ambient sound controls">
+            <img src="./assets/screenshots/focus-mode-640.webp" srcset="./assets/screenshots/focus-mode-480.webp 480w, ./assets/screenshots/focus-mode-640.webp 640w, ./assets/screenshots/focus-mode-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook Focus Mode with timer and ambient sound controls">
           </div>
           <div class="feature-body">
             <h3>Focus Timer</h3>
@@ -213,7 +225,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img class="crop-search" src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Crop of the Nook top bar showing the search field">
+            <img class="crop-search" src="./assets/screenshots/home-640.webp" srcset="./assets/screenshots/home-480.webp 480w, ./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Crop of the Nook top bar showing the search field">
           </div>
           <div class="feature-body">
             <h3>Search Integration</h3>
@@ -223,7 +235,7 @@
         </article>
         <article class="card feature-card" data-reveal>
           <div class="feature-thumb">
-            <img src="./assets/screenshots/wallpapers-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook wallpaper library with rotation and adjustments">
+            <img src="./assets/screenshots/wallpapers-640.webp" srcset="./assets/screenshots/wallpapers-480.webp 480w, ./assets/screenshots/wallpapers-640.webp 640w, ./assets/screenshots/wallpapers-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook wallpaper library with rotation and adjustments">
           </div>
           <div class="feature-body">
             <h3>Dynamic Wallpapers</h3>
@@ -248,7 +260,7 @@
       <div class="steps-grid">
         <article class="card step-card" data-reveal>
           <div class="step-preview p1">
-            <img src="./assets/screenshots/home-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook opening as a new tab">
+            <img src="./assets/screenshots/home-640.webp" srcset="./assets/screenshots/home-480.webp 480w, ./assets/screenshots/home-640.webp 640w, ./assets/screenshots/home-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook opening as a new tab">
             <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> New tab ready</span>
           </div>
           <div>
@@ -258,7 +270,7 @@
         </article>
         <article class="card step-card" data-reveal>
           <div class="step-preview p2">
-            <img src="./assets/screenshots/wallpapers-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook wallpaper and appearance controls">
+            <img src="./assets/screenshots/wallpapers-640.webp" srcset="./assets/screenshots/wallpapers-480.webp 480w, ./assets/screenshots/wallpapers-640.webp 640w, ./assets/screenshots/wallpapers-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook wallpaper and appearance controls">
             <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg> Make it yours</span>
           </div>
           <div>
@@ -268,7 +280,7 @@
         </article>
         <article class="card step-card" data-reveal>
           <div class="step-preview p3">
-            <img src="./assets/screenshots/focus-mode-640.webp" width="640" height="400" loading="lazy" decoding="async" alt="Nook Focus Mode with a running timer">
+            <img src="./assets/screenshots/focus-mode-640.webp" srcset="./assets/screenshots/focus-mode-480.webp 480w, ./assets/screenshots/focus-mode-640.webp 640w, ./assets/screenshots/focus-mode-1280.webp 1280w" sizes="(min-width: 1061px) 350px, (min-width: 561px) 46vw, 92vw" width="480" height="300" loading="lazy" decoding="async" alt="Nook Focus Mode with a running timer">
             <span class="step-overlay"><svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg> Start focused</span>
           </div>
           <div>
@@ -290,42 +302,42 @@
       <div class="wallpaper-grid" data-reveal>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/first-light-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="First Light — high-resolution landscape sunset over layered mountains">
+          <img src="./assets/wallpapers/first-light-640.webp" srcset="./assets/wallpapers/first-light-480.webp 480w, ./assets/wallpapers/first-light-640.webp 640w, ./assets/wallpapers/first-light-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="First Light — high-resolution landscape sunset over layered mountains">
           <span class="wall-tile-caption"><span><strong>First Light</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Nature</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/first-light.webp" aria-label="Copy highest-quality image URL for First Light" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
       </div>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/sea-of-clouds-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="Sea of Clouds — high-resolution landscape of mountain peaks above clouds">
+          <img src="./assets/wallpapers/sea-of-clouds-640.webp" srcset="./assets/wallpapers/sea-of-clouds-480.webp 480w, ./assets/wallpapers/sea-of-clouds-640.webp 640w, ./assets/wallpapers/sea-of-clouds-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="Sea of Clouds — high-resolution landscape of mountain peaks above clouds">
           <span class="wall-tile-caption"><span><strong>Sea of Clouds</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Landscape</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/sea-of-clouds.webp" aria-label="Copy highest-quality image URL for Sea of Clouds" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
       </div>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/aurora-ridge-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="Aurora Ridge — high-resolution landscape mountain ridge at dawn">
+          <img src="./assets/wallpapers/aurora-ridge-640.webp" srcset="./assets/wallpapers/aurora-ridge-480.webp 480w, ./assets/wallpapers/aurora-ridge-640.webp 640w, ./assets/wallpapers/aurora-ridge-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="Aurora Ridge — high-resolution landscape mountain ridge at dawn">
           <span class="wall-tile-caption"><span><strong>Aurora Ridge</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Mountains</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/aurora-ridge.webp" aria-label="Copy highest-quality image URL for Aurora Ridge" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
       </div>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/cathedral-pines-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="Cathedral Pines — high-resolution landscape forest path among tall pines">
+          <img src="./assets/wallpapers/cathedral-pines-640.webp" srcset="./assets/wallpapers/cathedral-pines-480.webp 480w, ./assets/wallpapers/cathedral-pines-640.webp 640w, ./assets/wallpapers/cathedral-pines-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="Cathedral Pines — high-resolution landscape forest path among tall pines">
           <span class="wall-tile-caption"><span><strong>Cathedral Pines</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Nature</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/cathedral-pines.webp" aria-label="Copy highest-quality image URL for Cathedral Pines" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
       </div>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/quiet-woods-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="Quiet Woods — high-resolution landscape woodland scene in green light">
+          <img src="./assets/wallpapers/quiet-woods-640.webp" srcset="./assets/wallpapers/quiet-woods-480.webp 480w, ./assets/wallpapers/quiet-woods-640.webp 640w, ./assets/wallpapers/quiet-woods-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="Quiet Woods — high-resolution landscape woodland scene in green light">
           <span class="wall-tile-caption"><span><strong>Quiet Woods</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Nature</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/quiet-woods.webp" aria-label="Copy highest-quality image URL for Quiet Woods" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
       </div>
         <div class="wall-tile">
         <a class="wall-tile-link" href="./pages/wallpapers.html">
-          <img src="./assets/wallpapers/high-pass-640.webp" width="640" height="360" loading="lazy" decoding="async" alt="High Pass — high-resolution landscape mountain pass under a bright sky">
+          <img src="./assets/wallpapers/high-pass-640.webp" srcset="./assets/wallpapers/high-pass-480.webp 480w, ./assets/wallpapers/high-pass-640.webp 640w, ./assets/wallpapers/high-pass-1280.webp 1280w" sizes="(min-width: 1061px) 380px, (min-width: 561px) 46vw, 92vw" width="640" height="360" loading="lazy" decoding="async" alt="High Pass — high-resolution landscape mountain pass under a bright sky">
           <span class="wall-tile-caption"><span><strong>High Pass</strong><span class="wall-sub">Nook starter library · 4K landscape</span></span><span class="wall-tag">Landscape</span></span>
         </a>
         <button type="button" class="copy-btn wall-copy" data-copy-url="assets/wallpapers/high/high-pass.webp" aria-label="Copy highest-quality image URL for High Pass" title="Copy highest-quality image URL"><span class="copy-label">Copy URL</span></button>
@@ -396,7 +408,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> Nook · <a href="https://www.parenthesis.in" target="_blank" rel="noopener noreferrer">Parenthesis India Tech Solutions</a></span>
+      <span>© <span data-year>2026</span> Nook · <a href="https://www.parenthesis.in/" target="_blank" rel="noopener noreferrer">Parenthesis India Tech Solutions</a></span>
       <nav class="footer-policy-links" aria-label="Policies">
         <a href="./pages/privacy.html">Privacy Policy</a>
         <a href="./pages/terms.html">Terms of Use</a>
@@ -406,6 +418,7 @@
     </div>
   </div>
 </footer>
+<script src="./js/analytics.js" defer></script>
 <script src="./js/main.js" defer></script>
 
 </body>
