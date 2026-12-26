@@ -22,6 +22,7 @@ to links — combining tasks, notes, timers, wallpapers and an optional site blo
 | `bookmarks` | Read-only bookmarks viewer inside Nook's Bookmarks dialog; Nook does not modify bookmarks. |
 | `topSites` | Populates the optional "Frequently visited" home widget with Chrome's local top-sites list (top 5 sites). The list is read on-device only, never sent to the developer or any third party. The widget can be hidden in Settings → Appearance. |
 | `favicon` | Displays each top site's favicon in the Frequently visited widget using Chrome's built-in `_favicon` endpoint (local browser favicon cache). Nook does not query third-party favicon services; missing icons fall back to a locally drawn monogram. |
+| `geolocation` | Optional weather feature: used only after the user clicks "Use my current location" (or turns weather on with no city), to get the device's current latitude/longitude. Coordinates are stored locally and sent only to the weather provider the user selected (Open-Meteo or OpenWeatherMap) to fetch the forecast; the developer never receives location data. |
 | Optional host permissions `*://*/*` | Requested at runtime only for a specific site when the user chooses it: adding a domain to the Focus Blocker, connecting a weather provider, saving a JSON metric feed endpoint, or fetching a photo from an image URL. No host access is requested at install. |
 
 ### Remote code
@@ -51,7 +52,7 @@ Nook does **not** collect or transmit user data to the developer or any analytic
 - Financial and payment information — **No**
 - Authentication information — **No** (Nook has no accounts or sign-in in this release; no Google Drive/Firebase login is included)
 - Personal communications — **No**
-- Location — **No** (weather uses a city name or coordinates entered by the user and sends them directly to the chosen weather provider only after the user opts in; the developer never receives them)
+- Location — **No** (not collected by the developer. Optional weather can auto-detect the device's coordinates only after the user clicks "Use my current location" or enables weather; the coordinates stay on-device and are sent directly to the chosen weather provider to fetch the forecast)
 - Web history — **No** (Nook does not read browsing history or transmit it; the `topSites` permission only reads Chrome's local top-sites list to render the on-device Frequently visited widget, which the user can hide; tab stash reads open tabs only when the user clicks Stash this window)
 - User activity — **No**
 - Website content — **No**
@@ -91,7 +92,8 @@ Additional data-handling statements:
 9. **Report a bug:** Settings → About → Report a bug. Fill a description, inspect the preview, and test Download /
    Copy / Email report (opens a `mailto:` draft to parenthesis.in@gmail.com in the default mail app; nothing is sent
    automatically).
-10. **Weather/metrics/photo URL (optional, network):** if testing these, use your own Open-Meteo city, a JSON endpoint
-    or a direct image URL; Chrome will show a per-site permission prompt first.
+10. **Weather/metrics/photo URL (optional, network):** Settings → Weather → "Use my current location" asks for the
+    weather host permission and the browser's location permission, then stores coordinates locally and fetches the
+    forecast (or enter a city manually). Metrics and photo URLs likewise use their own per-site prompt.
 
 No sign-in or test credentials are needed. All core features are local and work with the network disconnected.

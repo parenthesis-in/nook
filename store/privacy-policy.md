@@ -31,7 +31,7 @@ Nook only contacts third parties when you choose to use a feature that needs it:
 
 | Feature | When it contacts the network | What is sent | Destination |
 | --- | --- | --- | --- |
-| Weather (off by default) | Only after you enter a city and press **Connect & fetch**, or press **Refresh now** | City name (for geocoding) or coordinates, and weather API parameters; an API key you supply if using OpenWeatherMap | Open-Meteo (`api.open-meteo.com`, `geocoding-api.open-meteo.com`) or OpenWeatherMap (`api.openweathermap.org`) |
+| Weather (off by default) | Only after you enter a city and press **Connect & fetch**, press **Use my current location**, or press **Refresh now** | City name (for geocoding) or coordinates (entered or detected by the browser), and weather API parameters; an API key you supply if using OpenWeatherMap | Open-Meteo (`api.open-meteo.com`, `geocoding-api.open-meteo.com`) or OpenWeatherMap (`api.openweathermap.org`) |
 | JSON metric feeds (opt-in) | Only after you add an endpoint and press **Save / Poll now**, or enable polling | A plain HTTP GET without cookies or credentials | The endpoint URL you enter |
 | Photo from URL | Only when you paste an image URL and press **Fetch & add**, after granting site access | A GET request for the image | The image host you enter |
 | Search / opening links | Only when you submit a search or click a link | Your search query or the URL you open | The search engine or website you chose |
@@ -63,6 +63,10 @@ automatically — you review and send it from your own email app.
   be hidden in Settings → Appearance.
 - **favicon** — loads favicons for those top sites from Chrome's built-in local `_favicon` endpoint. Nook does not
   request favicons from third-party services; if an icon is unavailable, a locally drawn monogram is shown.
+- **geolocation** — optional weather only: when you press "Use my current location" (or turn weather on with no city),
+  Nook asks the browser for your current latitude and longitude. Coordinates are stored locally and sent only to the
+  weather provider you chose (Open-Meteo or OpenWeatherMap) to fetch the forecast. The developer never receives location
+  data, and you can always enter a city manually instead.
 - **optional host permissions** — requested only for the specific site you choose for blocker, weather, metric or
   photo-URL features.
 

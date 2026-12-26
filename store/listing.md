@@ -39,7 +39,7 @@ lives in a real SQLite database inside your browser profile — no accounts, no 
 • Countdowns pinned above the clock, tab stash for setting aside a busy window, tab launchers, quick links and a
   read-only bookmarks viewer
 • Metrics tracker with history sparklines and optional JSON endpoint polling
-• Optional weather pill (Open-Meteo or OpenWeatherMap) — off by default and only connects after you opt in
+• Optional weather pill (Open-Meteo or OpenWeatherMap) — off by default and only connects after you opt in, with one-click “Use my current location” auto-detection
 
 **Make it yours**
 • Six curated wallpapers plus your own uploads or photos fetched from a direct image URL, saved locally in private

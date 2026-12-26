@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  LocateFixed,
   MapPin,
   RefreshCw,
   Sunrise,
@@ -44,6 +45,7 @@ export function WeatherTab() {
     ttlMinutes: weather.ttlMinutes,
   });
   const [saving, setSaving] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [showKey, setShowKey] = useState(false);
 
   // Adopt server-side changes (e.g. geocoded coordinates, restored backup) when they settle.
@@ -57,7 +59,7 @@ export function WeatherTab() {
     });
   }, [weather.provider, weather.city, weather.units, weather.apiKey, weather.ttlMinutes]);
 
-  const busy = saving || loading;
+  const busy = saving || loading || locating;
   const dirty =
     draft.provider !== weather.provider ||
     draft.city.trim() !== weather.city.trim() ||
@@ -67,11 +69,80 @@ export function WeatherTab() {
 
   const info = cache ? weatherInfo(cache.code, cache.isDay) : null;
 
+  const providerOrigins =
+    draft.provider === 'open-meteo'
+      ? ['https://api.open-meteo.com/*', 'https://geocoding-api.open-meteo.com/*']
+      : ['https://api.openweathermap.org/*'];
+
+  /**
+   * Auto-detect the device's current coordinates (only after an explicit user
+   * click), store them locally and fetch weather straight from those
+   * coordinates — skipping manual city entry and forward geocoding.
+   */
+  const detectLocation = async () => {
+    if (busy) return;
+    if (draft.provider === 'openweathermap' && !draft.apiKey.trim()) {
+      toast('OpenWeatherMap needs an API key. Add one below, or switch to Open-Meteo.', 'danger');
+      return;
+    }
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      toast('Location detection isn’t available in this browser. Enter a city manually instead.', 'danger');
+      return;
+    }
+    setLocating(true);
+    try {
+      // Ask for weather-host access first while the click gesture is fresh.
+      if (isExtension) {
+        const granted = await requestHostPermission(providerOrigins);
+        if (!granted) {
+          toast('Access wasn’t granted, so Nook won’t contact the weather service.', 'danger');
+          return;
+        }
+      }
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: false,
+          timeout: 12000,
+          // Always ask for a fresh fix: the user explicitly clicked locate.
+          maximumAge: 0,
+        });
+      });
+      const lat = Math.round(position.coords.latitude * 10000) / 10000;
+      const lon = Math.round(position.coords.longitude * 10000) / 10000;
+      const prev = useApp.getState().settings.weather;
+      await updateSetting('weather', {
+        enabled: true,
+        provider: draft.provider,
+        city: 'Current location',
+        units: draft.units,
+        apiKey: draft.provider === 'openweathermap' ? draft.apiKey.trim() : prev.apiKey,
+        ttlMinutes: draft.ttlMinutes,
+        lat,
+        lon,
+      });
+      toast(`Location detected (${lat.toFixed(2)}, ${lon.toFixed(2)}) — fetching local weather.`, 'success');
+    } catch (err: any) {
+      const code = Number(err?.code);
+      const message =
+        code === 1
+          ? 'Location access was denied. Allow location access for Nook in your browser settings, or enter a city manually.'
+          : code === 2
+            ? 'Your current location couldn’t be determined. Enter a city manually instead.'
+            : code === 3
+              ? 'Location lookup timed out. Try again or enter a city manually.'
+              : String(err?.message ?? err);
+      toast(message, 'danger');
+    } finally {
+      setLocating(false);
+    }
+  };
+
   const connect = async () => {
     if (busy) return;
     const city = draft.city.trim();
+    // Enabling weather with no city auto-detects the current location.
     if (!city) {
-      toast('Enter a city first — for example Lisbon or Portland, OR.', 'danger');
+      await detectLocation();
       return;
     }
     if (draft.provider === 'openweathermap' && !draft.apiKey.trim()) {
@@ -80,12 +151,8 @@ export function WeatherTab() {
     }
     setSaving(true);
     try {
-      const origins =
-        draft.provider === 'open-meteo'
-          ? ['https://api.open-meteo.com/*', 'https://geocoding-api.open-meteo.com/*']
-          : ['https://api.openweathermap.org/*'];
       if (isExtension) {
-        const granted = await requestHostPermission(origins);
+        const granted = await requestHostPermission(providerOrigins);
         if (!granted) {
           toast('Access wasn’t granted, so Nook won’t contact the weather service.', 'danger');
           return;
@@ -210,8 +277,8 @@ export function WeatherTab() {
           <div className="grow">
             <div className="switch-title">No weather data yet</div>
             <div className="switch-desc">
-              Choose a provider and enter a city below. Nothing is fetched until you press <strong>Connect &amp; fetch</strong>, and
-              your browser will ask permission for the provider’s domain first.
+              Choose a provider, then enter a city or press <strong>Use my current location</strong>. Nothing is fetched until you
+              press <strong>Connect &amp; fetch</strong>, and your browser will ask permission for the provider’s domain first.
             </div>
           </div>
         </div>
@@ -286,6 +353,13 @@ export function WeatherTab() {
               {weather.lat != null && weather.lon != null
                 ? `Last resolved to ${weather.lat.toFixed(2)}, ${weather.lon.toFixed(2)}. Editing the city looks it up again when you connect.`
                 : 'The city name is sent to the provider’s geocoder once to find coordinates, then coordinates are used for forecasts.'}
+            </div>
+            <div className="wx-geo-row">
+              <button type="button" className="btn btn-sm wx-geo-btn" onClick={() => void detectLocation()} disabled={busy}>
+                {locating ? <Spinner size={12} /> : <LocateFixed size={14} />}{' '}
+                {locating ? 'Detecting location…' : 'Use my current location'}
+              </button>
+              <span className="tiny muted">Detects coordinates once on this device — no city typing needed.</span>
             </div>
           </div>
 
@@ -363,14 +437,22 @@ export function WeatherTab() {
               else void disconnect();
             }}
             label="Weather enabled"
-            disabled={busy || (!weather.enabled && !draft.city.trim())}
+            disabled={busy}
           />
         </div>
 
         <div className="wx-actions">
           <button type="button" className="btn btn-primary" onClick={() => void connect()} disabled={busy}>
             {busy ? <Spinner size={12} /> : <CloudSun />}
-            {busy ? 'Contacting provider…' : weather.enabled ? (dirty ? 'Save & fetch' : 'Fetch fresh weather') : 'Connect & fetch'}
+            {busy
+              ? locating
+                ? 'Detecting location…'
+                : 'Contacting provider…'
+              : weather.enabled
+                ? dirty
+                  ? 'Save & fetch'
+                  : 'Fetch fresh weather'
+                : 'Connect & fetch'}
           </button>
           {dirty && weather.enabled && <span className="chip accent">Unsaved changes</span>}
           {!weather.enabled && (

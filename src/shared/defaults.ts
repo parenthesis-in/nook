@@ -7,7 +7,7 @@ import type {
   WidgetLayout,
 } from './types';
 
-export const APP_VERSION = '1.2.4';
+export const APP_VERSION = '1.2.5';
 
 export const SEARCH_ENGINES: Record<
   SearchEngineId,

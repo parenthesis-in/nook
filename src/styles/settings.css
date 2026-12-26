@@ -2070,3 +2070,28 @@ html[data-contrast='boost'] .ab-table-head { background: rgba(10, 15, 21, 0.98);
     margin-left: 0;
   }
 }
+
+/* Weather — auto-detect current location */
+.wx-geo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.wx-geo-row .btn {
+  flex: none;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+.wx-geo-btn svg {
+  width: 13px;
+  height: 13px;
+}
+.wx-geo-row .tiny {
+  flex: 1 1 160px;
+  line-height: 1.4;
+}
