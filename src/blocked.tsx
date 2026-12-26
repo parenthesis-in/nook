@@ -35,6 +35,8 @@ interface BlockStatusLite {
   blockerEnabled?: boolean;
   focusActive?: boolean;
   activeCount?: number;
+  pauseMinutes?: number;
+  error?: string | null;
 }
 
 interface TargetInfo {
@@ -64,17 +66,25 @@ function normalizeCandidate(raw: string | null | undefined): string | null {
 function readTarget(): TargetInfo {
   let raw: string | null = null;
   try {
-    const params = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    raw =
-      params.get('url') ||
-      params.get('u') ||
-      params.get('from') ||
-      params.get('domain') ||
-      hashParams.get('url') ||
-      hashParams.get('u') ||
-      hashParams.get('domain') ||
-      null;
+    // The DNR redirect rule uses regexSubstitution to append the original URL
+    // as `#url=<full url>` so it survives typed addresses and link clicks
+    // without relying on document.referrer.
+    if (window.location.hash.startsWith('#url=')) {
+      raw = window.location.hash.slice(5);
+    }
+    if (!raw) {
+      const params = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      raw =
+        params.get('url') ||
+        params.get('u') ||
+        params.get('from') ||
+        params.get('domain') ||
+        hashParams.get('url') ||
+        hashParams.get('u') ||
+        hashParams.get('domain') ||
+        null;
+    }
   } catch {
     raw = null;
   }
@@ -135,6 +145,7 @@ function BlockedPage() {
   }, [refresh]);
 
   const paused = Boolean(pauseUntil && pauseUntil > now);
+  const pauseMinutes = Math.max(1, Math.min(60, Math.round(Number(status?.pauseMinutes) || 5)));
 
   // When the pause expires while this page is still open, leave the pause state visually.
   useEffect(() => {
@@ -193,7 +204,7 @@ function BlockedPage() {
     setBusy('pause');
     setMessage(null);
     try {
-      const minutes = 5;
+      const minutes = pauseMinutes;
       const localUntil = Date.now() + minutes * 60000;
       // Optimistically reflect pause immediately; background confirms and lifts the DNR rule.
       setPauseUntil(localUntil);
@@ -326,7 +337,7 @@ function BlockedPage() {
                 <Home /> Take me to Nook
               </button>
               <button type="button" className="btn btn-lg" onClick={() => void handlePause()} disabled={busy !== null}>
-                <Clock size={15} /> {busy === 'pause' ? 'Pausing…' : 'Pause blocking for 5 minutes'}
+                <Clock size={15} /> {busy === 'pause' ? 'Pausing…' : `Pause blocking for ${pauseMinutes} minute${pauseMinutes === 1 ? '' : 's'}`}
               </button>
               <button
                 type="button"
@@ -343,7 +354,8 @@ function BlockedPage() {
         {!paused && (
           <div className="blocked-foot">
             <span>
-              <ShieldCheck size={12} /> Blocking is running locally in your browser. Your pause lasts five minutes and resumes on its own.
+              <ShieldCheck size={12} /> Blocking is running locally in your browser. Your pause lasts {pauseMinutes} minute
+              {pauseMinutes === 1 ? '' : 's'} and resumes on its own.
             </span>
             {window.history.length > 1 && (
               <button type="button" className="blocked-link-btn" onClick={() => window.history.back()}>

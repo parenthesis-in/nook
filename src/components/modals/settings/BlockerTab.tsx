@@ -246,6 +246,18 @@ export function BlockerTab() {
         </div>
       )}
 
+      {status?.error && (
+        <div className="blk-alert is-warn" role="status">
+          <AlertTriangle size={17} />
+          <div className="grow">
+            <div className="blk-alert-title">Blocking rules couldn’t be refreshed</div>
+            <div className="blk-alert-desc">
+              {status.error} Your current rules are still active. Nook retries automatically on the next heartbeat.
+            </div>
+          </div>
+        </div>
+      )}
+
       {webPreview && (
         <div className="blk-alert is-info">
           <Info size={16} />

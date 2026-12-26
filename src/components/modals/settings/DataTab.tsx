@@ -254,8 +254,9 @@ export function DataTab() {
             <div className="grow">
               <div className="dat-export-title">JSON backup</div>
               <div className="dat-export-desc">
-                Human-readable snapshot of every table — settings, tasks, notes, quotes, wallpapers metadata, metrics and more. Best for
-                safekeeping and migrating between browsers.
+                Human-readable snapshot of every table — settings, tasks, notes, quotes, wallpapers metadata, metrics and more. API
+                keys (such as your OpenWeatherMap key) are omitted from JSON exports. Best for safekeeping and migrating between
+                browsers.
               </div>
             </div>
             <button type="button" className="btn btn-primary" onClick={() => void runExport('json')} disabled={busy !== null}>

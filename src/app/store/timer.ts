@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { BlockedDomain, BlockMode, TimerPhase, TimerState } from '../../shared/types';
-import { isExtension, requestHostPermission, storageRemove } from '../platform';
+import { isExtension, removeHostPermission, requestHostPermission, storageRemove } from '../platform';
+import { isBlockedDomainHostStillNeeded } from '../../shared/blocker';
 import {
   blockerPause as blockerPauseRpc,
   blockerStatus as blockerStatusRpc,
@@ -169,15 +170,35 @@ export const createTimerSlice: StateCreator<AppStore, [], [], TimerSlice> = (set
     },
 
     deleteBlockedDomain: async (id) => {
+      const row = get().blocked.find((b) => b.id === id);
       await db.run('DELETE FROM blocked_domains WHERE id = ?', [id]);
-      set({ blocked: get().blocked.filter((b) => b.id !== id) });
+      const remaining = get().blocked.filter((b) => b.id !== id);
+      set({ blocked: remaining });
       persistNow(get);
       notifySync('blocker');
-      // Release the host permission if no other rule uses the domain.
       try {
         set({ blockStatus: await blockerSyncRpc() });
       } catch {
         /* ignore */
+      }
+      // Release the site's host permission if nothing else (other blocked
+      // entries, configured weather or metric endpoints) still needs it.
+      if (row && isExtension) {
+        const stillNeeded = isBlockedDomainHostStillNeeded(row.domain, {
+          remainingBlockedDomains: remaining.map((b) => b.domain),
+          weather: get().settings.weather,
+          metricEndpoints: get().metricSources.map((s) => s.endpoint),
+        });
+        if (!stillNeeded) {
+          const removed = await removeHostPermission([`*://*.${row.domain}/*`]);
+          if (removed) {
+            try {
+              set({ blockStatus: await blockerSyncRpc() });
+            } catch {
+              /* ignore */
+            }
+          }
+        }
       }
     },
 

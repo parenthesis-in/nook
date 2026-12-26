@@ -184,6 +184,16 @@ export async function requestHostPermission(origins: string[]): Promise<boolean>
   }
 }
 
+export async function removeHostPermission(origins: string[]): Promise<boolean> {
+  if (!isExtension || !chrome.permissions?.remove || !origins.length) return false;
+  try {
+    return await chrome.permissions.remove({ origins });
+  } catch (err) {
+    console.warn('[nook] permission removal failed', err);
+    return false;
+  }
+}
+
 export async function hasHostPermission(origins: string[]): Promise<boolean> {
   if (!isExtension || !chrome.permissions?.contains) return true;
   try {

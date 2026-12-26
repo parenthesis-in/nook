@@ -1,8 +1,9 @@
 /**
- * Encrypted sync slice: local vault key management + optional Google Drive sync
- * + encrypted .nookvault file transfer. Device-specific sync metadata lives in
- * chrome.storage.local (never inside the synced backup), derived keys and OAuth
- * tokens live in chrome.storage.session (memory only).
+ * Encrypted sync slice: local vault key management + encrypted .nookvault file
+ * transfer. Dormant Google Drive cloud actions live in ./syncDrive.ts.
+ * Device-specific sync metadata lives in chrome.storage.local (never inside
+ * the synced backup), derived keys and OAuth tokens live in
+ * chrome.storage.session (memory only).
  */
 import type { StateCreator } from 'zustand';
 import type { JsonBackup } from '../../shared/types';
@@ -24,12 +25,11 @@ import {
 import { getAmbientEngine } from '../audio';
 import {
   DriveError,
-  deleteVaultFile,
   downloadVaultFile,
   getVaultFileMeta,
   uploadVaultFile,
 } from '../drive';
-import { authorizeGoogleDrive, googleSyncSupported, validateGoogleClientId, type GoogleToken } from '../googleAuth';
+import type { GoogleToken } from '../googleAuth';
 import {
   downloadText,
   sessionGet,
@@ -40,6 +40,23 @@ import {
   storageSet,
 } from '../platform';
 import { blockerSync as blockerSyncRpc, db } from '../rpc';
+import { createDriveActions } from './syncDrive';
+import {
+  DEFAULT_SYNC_SETTINGS,
+  INITIAL_SYNC_RUNTIME,
+  SEAMLESS_EVENT_THROTTLE_MS,
+  SEAMLESS_PUSH_DEBOUNCE_MS,
+  SEAMLESS_REMOTE_INTERVAL_MS,
+  SYNC_KEY_KEY,
+  SYNC_SETTINGS_KEY,
+  SYNC_TOKEN_KEY,
+  errorMessage,
+  fileStamp,
+  isIgnoredMutationReason,
+  normalizeLocal,
+  remoteFromMeta,
+  type CachedSessionKey,
+} from './syncShared';
 import { notifySync, onLocalMutation } from './helpers';
 import type {
   AppStore,
@@ -51,106 +68,24 @@ import type {
   SyncSlice,
 } from './types';
 
-export const SYNC_SETTINGS_KEY = 'nook_sync_settings_v1';
-export const SYNC_TOKEN_KEY = 'nook_sync_token_v1';
-export const SYNC_KEY_KEY = 'nook_sync_key_v1';
-
-export const DEFAULT_SYNC_SETTINGS: SyncLocalSettings = {
-  clientId: '',
-  autoSync: false,
-  seamlessSync: false,
-  conflictPolicy: 'ask',
-  localChangedAt: null,
-  deviceName: '',
-  fileId: null,
-  remoteModifiedTime: null,
-  remoteSize: null,
-  lastSyncAt: null,
-  lastSyncHash: null,
-  lastSyncDirection: null,
-  salt: null,
-  kdfIterations: DEFAULT_VAULT_ITERATIONS,
-  keyCheck: null,
-  hint: '',
-};
-
-export const INITIAL_SYNC_RUNTIME: SyncRuntimeState = {
-  loaded: false,
-  unlocked: false,
-  hasLocalVault: false,
-  connected: false,
-  tokenExpiresAt: null,
-  busy: null,
-  error: null,
-  remote: null,
-  conflict: null,
-  lastResult: null,
-};
-
-interface CachedSessionKey {
-  keyB64: string;
-  salt: string;
-  iterations: number;
-}
-
-function normalizeLocal(raw: unknown): SyncLocalSettings {
-  const src = raw && typeof raw === 'object' ? (raw as Partial<SyncLocalSettings>) : {};
-  return {
-    ...DEFAULT_SYNC_SETTINGS,
-    ...src,
-    clientId: typeof src.clientId === 'string' ? src.clientId : '',
-    autoSync: Boolean(src.autoSync),
-    seamlessSync: Boolean(src.seamlessSync),
-    conflictPolicy: ['ask', 'newest', 'local', 'cloud'].includes(String(src.conflictPolicy))
-      ? (src.conflictPolicy as SyncLocalSettings['conflictPolicy'])
-      : 'ask',
-    localChangedAt: typeof src.localChangedAt === 'number' && Number.isFinite(src.localChangedAt) ? src.localChangedAt : null,
-    deviceName: typeof src.deviceName === 'string' ? src.deviceName : '',
-    hint: typeof src.hint === 'string' ? src.hint : '',
-    kdfIterations:
-      typeof src.kdfIterations === 'number' && Number.isFinite(src.kdfIterations)
-        ? src.kdfIterations
-        : DEFAULT_VAULT_ITERATIONS,
-  };
-}
-
-function fileStamp(): string {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
-}
-
-function errorMessage(err: unknown): string {
-  return err instanceof Error ? err.message : String(err);
-}
-
-function remoteFromMeta(meta: { id: string; modifiedTime: string; size: number | null } | null): SyncRemoteState {
-  return meta
-    ? { exists: true, fileId: meta.id, modifiedTime: meta.modifiedTime, size: meta.size }
-    : { exists: false, fileId: null, modifiedTime: null, size: null };
-}
+export {
+  DEFAULT_SYNC_SETTINGS,
+  INITIAL_SYNC_RUNTIME,
+  SYNC_KEY_KEY,
+  SYNC_SETTINGS_KEY,
+  SYNC_TOKEN_KEY,
+} from './syncShared';
 
 /* Module-level cache of the imported CryptoKey for this page (raw key also in session storage). */
 let keyCache: { raw: string; key: CryptoKey } | null = null;
 
 /* Seamless sync runtime (one set of watchers per extension page). */
-const SEAMLESS_PUSH_DEBOUNCE_MS = 2600;
-const SEAMLESS_REMOTE_INTERVAL_MS = 30_000;
-const SEAMLESS_EVENT_THROTTLE_MS = 8_000;
 let watchersInstalled = false;
 let seamlessPushTimer: ReturnType<typeof setTimeout> | null = null;
 let seamlessRemoteTimer: ReturnType<typeof setInterval> | null = null;
 let localStampTimer: ReturnType<typeof setTimeout> | null = null;
 let lastSeamlessEventAt = 0;
 let suppressLocalSignals = false;
-
-/** Reasons broadcast through notifySync that don't represent synced data changes. */
-function isIgnoredMutationReason(reason: string): boolean {
-  if (!reason) return true;
-  if (reason === 'restore' || reason === 'reset') return true;
-  if (reason === 'setting:backup' || reason === 'setting:weather_cache') return true;
-  return false;
-}
 
 export const createSyncSlice: StateCreator<AppStore, [], [], SyncSlice> = (set, get) => {
   const setRuntime = (patch: Partial<SyncRuntimeState>) => {
@@ -495,7 +430,25 @@ export const createSyncSlice: StateCreator<AppStore, [], [], SyncSlice> = (set, 
     }
   };
 
+  const driveActions = createDriveActions({
+    get,
+    setRuntime,
+    patchLocal,
+    cacheKey,
+    restoreAfterCloudImport,
+    readToken,
+    clearToken,
+    requireToken,
+    requireKey,
+    fail,
+    uploadLocal,
+    restoreFromDrive,
+    runSync,
+    scheduleSeamlessPush,
+  });
+
   return {
+    ...driveActions,
     sync: { ...DEFAULT_SYNC_SETTINGS },
     syncRuntime: { ...INITIAL_SYNC_RUNTIME },
 
@@ -541,91 +494,6 @@ export const createSyncSlice: StateCreator<AppStore, [], [], SyncSlice> = (set, 
       if (next.seamlessSync && (patch.seamlessSync !== undefined || patch.conflictPolicy !== undefined)) {
         const rt = get().syncRuntime;
         if (rt.loaded && rt.connected && rt.unlocked) scheduleSeamlessPush(250);
-      }
-    },
-
-    connectGoogleDrive: async (clientId) => {
-      setRuntime({ busy: 'connect', error: null });
-      try {
-        const normalizedId = clientId.trim();
-        const idError = validateGoogleClientId(normalizedId);
-        if (idError) throw new Error(idError);
-        if (!googleSyncSupported()) {
-          throw new Error('Google Drive sign-in is only available in the installed Nook extension.');
-        }
-        const token = await authorizeGoogleDrive(normalizedId);
-        await sessionSet(SYNC_TOKEN_KEY, token);
-        await patchLocal({ clientId: normalizedId });
-        setRuntime({ busy: null, error: null, connected: true, tokenExpiresAt: token.expiresAt });
-        get().toast('Google Drive connected. Encrypted vaults use the drive.appdata folder only.', 'success');
-        // Populate the cloud status badge without blocking the Connect button.
-        try {
-          const remote = await getVaultFileMeta(token.accessToken, get().sync.fileId);
-          setRuntime({ remote: remoteFromMeta(remote) });
-        } catch (err) {
-          if (err instanceof DriveError && err.auth) {
-            await clearToken();
-            setRuntime({ error: err.message });
-          }
-        }
-        const afterConnect = get().syncRuntime;
-        if (get().sync.seamlessSync && afterConnect.connected && afterConnect.unlocked) scheduleSeamlessPush(250);
-        return true;
-      } catch (err) {
-        setRuntime({ busy: null, error: errorMessage(err) });
-        get().toast(errorMessage(err), 'danger');
-        return false;
-      }
-    },
-
-    // TODO(login + drive sync): Google account login and Google Drive sync will
-    // be added back later. The Drive helpers below are intentionally left
-    // unwired from the UI until then.
-    disconnectGoogleDrive: async () => {
-      await clearToken();
-      setRuntime({ connected: false, tokenExpiresAt: null, remote: null, conflict: null, error: null });
-      get().toast('Google Drive disconnected. Your local vault key stays unlocked for this session.');
-    },
-
-    refreshRemoteVault: async () => {
-      const token = await readToken();
-      if (!token) {
-        setRuntime({ connected: false, tokenExpiresAt: null, remote: null });
-        return null;
-      }
-      try {
-        const meta = await getVaultFileMeta(token.accessToken, get().sync.fileId);
-        const remote = remoteFromMeta(meta);
-        setRuntime({ connected: true, tokenExpiresAt: token.expiresAt, remote, error: null });
-        return remote;
-      } catch (err) {
-        if (err instanceof DriveError && err.auth) await clearToken();
-        setRuntime({ error: errorMessage(err) });
-        return null;
-      }
-    },
-
-    deleteCloudVault: async () => {
-      setRuntime({ busy: 'delete-cloud', error: null });
-      try {
-        const token = await requireToken();
-        const meta = await getVaultFileMeta(token, get().sync.fileId);
-        if (meta) await deleteVaultFile(token, meta.id);
-        await patchLocal({
-          fileId: null,
-          remoteModifiedTime: null,
-          remoteSize: null,
-          lastSyncAt: null,
-          lastSyncHash: null,
-          lastSyncDirection: null,
-        });
-        const remote: SyncRemoteState = { exists: false, fileId: null, modifiedTime: null, size: null };
-        setRuntime({ busy: null, error: null, remote, conflict: null, lastResult: 'deleted' });
-        get().toast(meta ? 'Encrypted vault deleted from Google Drive.' : 'There was no cloud vault to delete.', 'success');
-        return true;
-      } catch (err) {
-        await fail(err);
-        return false;
       }
     },
 
@@ -702,125 +570,6 @@ export const createSyncSlice: StateCreator<AppStore, [], [], SyncSlice> = (set, 
       setRuntime({ unlocked: false, conflict: null, error: null });
       get().toast('Vault locked. Your passphrase is needed again to sync.');
     },
-
-    joinCloudVault: async (passphrase) => {
-      setRuntime({ busy: 'join', error: null });
-      try {
-        if (!passphrase) throw new Error('Enter the passphrase for the cloud vault.');
-        const token = await requireToken();
-        const local = get().sync;
-        const meta = await getVaultFileMeta(token, local.fileId);
-        if (!meta) throw new Error('No encrypted vault exists in Google Drive yet. Create one on your first device and push it.');
-        const text = await downloadVaultFile(token, meta.id);
-        const { vault, backup, key } = await decryptVaultWithPassphrase(text, passphrase);
-        const salt = vault.kdf.salt;
-        const iterations = vault.kdf.iterations;
-        const keyCheck = await createKeyCheck(key);
-        const backupHash = await canonicalBackupHash(backup);
-        await db.importJson(backup);
-        await patchLocal({
-          salt,
-          kdfIterations: iterations,
-          keyCheck,
-          hint: vault.hint ?? '',
-          fileId: meta.id,
-          remoteModifiedTime: meta.modifiedTime,
-          remoteSize: meta.size,
-          lastSyncAt: Date.now(),
-          lastSyncDirection: 'pull',
-          lastSyncHash: backupHash,
-          localChangedAt: null,
-        });
-        await cacheKey(key, salt, iterations);
-        await restoreAfterCloudImport();
-        const postHash = await canonicalBackupHash(await db.exportJson());
-        if (postHash !== backupHash) await patchLocal({ lastSyncHash: postHash });
-        setRuntime({
-          busy: null,
-          error: null,
-          unlocked: true,
-          hasLocalVault: true,
-          connected: true,
-          remote: remoteFromMeta(meta),
-          conflict: null,
-          lastResult: 'pulled',
-        });
-        get().toast('Encrypted cloud vault decrypted and restored to this device.', 'success');
-        return true;
-      } catch (err) {
-        await fail(err);
-        return false;
-      }
-    },
-
-    pushToDrive: async (force = false) => {
-      setRuntime({ busy: 'push', error: null, conflict: null });
-      try {
-        const { key, local } = await requireKey();
-        if (!local.salt) throw new Error('Create your encrypted vault first.');
-        const token = await requireToken();
-        const backup = await db.exportJson();
-        const hash = await canonicalBackupHash(backup);
-        const meta = await getVaultFileMeta(token, local.fileId);
-        const remote = remoteFromMeta(meta);
-        const remoteChanged = Boolean(meta && meta.modifiedTime !== local.remoteModifiedTime);
-        if (!force && remoteChanged) {
-          const conflict: SyncConflictState = {
-            action: 'push',
-            message: 'Google Drive already holds a vault that was changed since your last sync.',
-            localChanged: local.lastSyncHash == null || hash !== local.lastSyncHash,
-            remoteChanged: true,
-            remoteModifiedTime: meta?.modifiedTime ?? null,
-          };
-          setRuntime({ busy: null, remote, conflict, lastResult: 'conflict' });
-          return 'conflict';
-        }
-        const uploaded = await uploadLocal(token, local, key, backup, hash, meta?.id ?? local.fileId);
-        setRuntime({ busy: null, error: null, remote: uploaded, lastResult: 'pushed', conflict: null });
-        get().toast('Encrypted vault pushed to Google Drive.', 'success');
-        return 'pushed';
-      } catch (err) {
-        await fail(err);
-        return 'error';
-      }
-    },
-
-    pullFromDrive: async (force = false) => {
-      setRuntime({ busy: 'pull', error: null, conflict: null });
-      try {
-        const { key, local } = await requireKey();
-        if (!local.salt) throw new Error('Create your encrypted vault first.');
-        const token = await requireToken();
-        const meta = await getVaultFileMeta(token, local.fileId);
-        const remote = remoteFromMeta(meta);
-        if (!meta) {
-          setRuntime({ busy: null, remote });
-          throw new Error('No encrypted vault exists in Google Drive yet. Push this device first.');
-        }
-        const localHash = await canonicalBackupHash(await db.exportJson());
-        const localDirty = local.lastSyncHash == null ? true : localHash !== local.lastSyncHash;
-        if (!force && local.lastSyncHash != null && localDirty) {
-          const conflict: SyncConflictState = {
-            action: 'pull',
-            message: 'This device has local changes that have not been pushed to Google Drive.',
-            localChanged: true,
-            remoteChanged: meta.modifiedTime !== local.remoteModifiedTime,
-            remoteModifiedTime: meta.modifiedTime,
-          };
-          setRuntime({ busy: null, remote, conflict, lastResult: 'conflict' });
-          return 'conflict';
-        }
-        const result = await restoreFromDrive(token, local, key, meta);
-        setRuntime({ busy: null, error: null, remote: result.remote, lastResult: 'pulled', conflict: null });
-        get().toast('Cloud vault pulled and decrypted.', 'success');
-        return 'pulled';
-      } catch (err) {
-        await fail(err);
-        return 'error';
-      }
-    },
-
-    syncNow: async () => runSync(false),
 
     exportVaultFile: async () => {
       try {
