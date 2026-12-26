@@ -1562,6 +1562,18 @@ html[data-theme='light'] .card {
   max-width: 760px;
 }
 
+.footer-bottom a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.footer-bottom a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 .footer-policy-links {
   display: flex;
   flex-wrap: wrap;
