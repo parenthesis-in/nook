@@ -10,7 +10,7 @@ function makeBackup(weatherOverrides: Record<string, unknown> = {}): JsonBackup 
   return {
     format: 'nook-backup',
     version: 1,
-    appVersion: '1.2.6',
+    appVersion: '1.2.7',
     exportedAt: 1_800_000_000_000,
     tables: {
       settings: [
@@ -50,7 +50,7 @@ describe('JSON backup export sanitization', () => {
     expect(safe).toMatchObject({
       format: 'nook-backup',
       version: 1,
-      appVersion: '1.2.6',
+      appVersion: '1.2.7',
       exportedAt: original.exportedAt,
     });
   });

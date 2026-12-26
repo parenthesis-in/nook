@@ -24,7 +24,7 @@ import { Modal, Spinner } from '../../ui';
 import { Logo } from '../../ui';
 import { SettingsPage, SettingsSection, formatBytes, formatNumber } from './parts';
 
-const APP_VERSION = '1.2.6';
+const APP_VERSION = '1.2.7';
 const BUG_REPORT_EMAIL = 'parenthesis.in@gmail.com';
 
 const PRIVACY_POINTS = [

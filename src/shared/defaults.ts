@@ -8,7 +8,7 @@ import type {
 } from './types';
 import { defaultWeatherUnitsForLocale } from './weather';
 
-export const APP_VERSION = '1.2.6';
+export const APP_VERSION = '1.2.7';
 
 export const SEARCH_ENGINES: Record<
   SearchEngineId,
