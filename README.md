@@ -4,6 +4,14 @@ Nook is a local-first, privacy-respecting new-tab dashboard for Chrome, Edge, Br
 Everything — tasks, notes, quotes, focus history, wallpapers, settings — lives on your device in a real SQLite
 database persisted to OPFS. There is no account, no sync server and zero outbound network traffic by default.
 
+## Install guide video
+
+Watch the 51-second narrated walkthrough for installing Nook in Chrome, Edge, Brave or Arc:
+
+[![Watch the Nook install guide](store/nook-install-guide-poster.png)](https://github.com/parenthesis-in/nook/raw/master/store/nook-install-guide.mp4)
+
+▶ **[Watch the install guide video](https://github.com/parenthesis-in/nook/raw/master/store/nook-install-guide.mp4)** — download the release ZIP, unzip it, load it unpacked, and pin Nook in your browser toolbar. The video file is also available in [`store/nook-install-guide.mp4`](store/nook-install-guide.mp4).
+
 ## Quick start
 
 ```bash
