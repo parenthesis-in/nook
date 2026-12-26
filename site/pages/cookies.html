@@ -3,27 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cookie & Storage Policy — Nook</title>
-  <meta name="description" content="Nook Cookie & Storage Policy: no tracking cookies or analytics, one theme preference in localStorage, and locally stored extension data on your device.">
-  <link rel="canonical" href="https://parenthesis-in.github.io/nook/pages/cookies.html">
+  <title>Nook Cookie & Storage Policy — Local Storage and Analytics</title>
+  <meta name="description" content="Nook Cookie & Storage Policy: no advertising trackers, one theme preference in localStorage, locally stored extension data, and optional Google Analytics 4 cookies when configured.">
+  <link rel="canonical" href="https://nook.parenthesis.in/pages/cookies.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Nook">
-  <meta property="og:title" content="Cookie & Storage Policy — Nook">
-  <meta property="og:description" content="Nook Cookie & Storage Policy: no tracking cookies or analytics, one theme preference in localStorage, and locally stored extension data on your device.">
-  <meta property="og:url" content="https://parenthesis-in.github.io/nook/pages/cookies.html">
-  <meta property="og:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta property="og:title" content="Nook Cookie & Storage Policy — Local Storage and Analytics">
+  <meta property="og:description" content="Nook Cookie & Storage Policy: no advertising trackers, one theme preference in localStorage, locally stored extension data, and optional Google Analytics 4 cookies when configured.">
+  <meta property="og:url" content="https://nook.parenthesis.in/pages/cookies.html">
+  <meta property="og:image" content="https://nook.parenthesis.in/assets/images/og-home.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Nook — Your space. Your focus. Your day.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Cookie & Storage Policy — Nook">
-  <meta name="twitter:description" content="Nook Cookie & Storage Policy: no tracking cookies or analytics, one theme preference in localStorage, and locally stored extension data on your device.">
-  <meta name="twitter:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta name="twitter:title" content="Nook Cookie & Storage Policy — Local Storage and Analytics">
+  <meta name="twitter:description" content="Nook Cookie & Storage Policy: no advertising trackers, one theme preference in localStorage, locally stored extension data, and optional Google Analytics 4 cookies when configured.">
+  <meta name="twitter:image" content="https://nook.parenthesis.in/assets/images/og-home.jpg">
   <meta name="theme-color" content="#0b1016">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/icon32.png">
   <link rel="icon" type="image/png" sizes="128x128" href="../assets/icons/icon128.png">
   <link rel="apple-touch-icon" href="../assets/icons/icon128.png">
-  <link rel="stylesheet" href="../css/style.css">
+  <style id="critical-css">
+    html{background:#0b1016;color-scheme:dark}html[data-theme='light']{background:#f7f4ee;color-scheme:light}
+    body{margin:0;background:#0b1016;color:#f6f2ec;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+    html[data-theme='light'] body{background:#f7f4ee;color:#1c1b18}
+    *,*::before,*::after{box-sizing:border-box}img,video{max-width:100%;height:auto}
+    .site-header,.nav-wrap{height:72px}.nav-wrap{display:flex;align-items:center}
+    .skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+    .skip-link:focus{left:12px;top:12px;width:auto;height:auto;z-index:200;padding:10px 14px;border-radius:8px;background:#e7a76c;color:#23160b;overflow:visible}
+    main{min-height:50vh}
+  </style>
+  <link rel="preload" href="../css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="../css/style.css"></noscript>
   <script>
     (() => {
       try {
@@ -38,6 +49,7 @@
       document.documentElement.classList.add('js');
     })();
   </script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nook.parenthesis.in/#organization","name":"Parenthesis India Tech Solutions","url":"https://www.parenthesis.in/","sameAs":["https://github.com/parenthesis-in/nook"]},{"@type":"WebSite","@id":"https://nook.parenthesis.in/#website","url":"https://nook.parenthesis.in/","name":"Nook","description":"Nook is a calm, local-first new-tab dashboard for focus, planning and quick access.","inLanguage":"en","publisher":{"@id":"https://nook.parenthesis.in/#organization"}},{"@type":"WebPage","@id":"https://nook.parenthesis.in/pages/cookies.html#webpage","url":"https://nook.parenthesis.in/pages/cookies.html","name":"Nook Cookie & Storage Policy","description":"Nook Cookie & Storage Policy: no advertising trackers, one theme preference in localStorage, locally stored extension data, and optional Google Analytics 4 cookies when configured.","isPartOf":{"@id":"https://nook.parenthesis.in/#website"},"about":{"@id":"https://nook.parenthesis.in/#app"},"inLanguage":"en"},{"@type":"BreadcrumbList","@id":"https://nook.parenthesis.in/pages/cookies.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://nook.parenthesis.in/"},{"@type":"ListItem","position":2,"name":"Cookie & Storage Policy","item":"https://nook.parenthesis.in/pages/cookies.html"}]}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -81,12 +93,12 @@
   <section class="page-hero">
     <div class="container">
       <div class="eyebrow">Policies</div>
-      <h1>Cookie &amp; <span class="text-gradient">Storage Policy</span></h1>
-      <p class="lead">Nook does not use advertising cookies, analytics cookies or cross-site trackers. Here is exactly what is stored in your browser and why.</p>
+      <h1>Nook Cookie &amp; <span class="text-gradient">Storage Policy</span></h1>
+      <p class="lead">Nook’s own code does not use advertising cookies or cross-site trackers. Here is exactly what is stored in your browser and why, including optional Google Analytics 4 cookies when a Measurement ID is configured.</p>
       <div class="page-stats">
         <span class="chip chip-accent">Effective 26 December 2026</span>
-        <span class="chip">No tracking cookies</span>
-        <span class="chip chip-teal">Local storage only</span>
+        <span class="chip">No advertising trackers</span>
+        <span class="chip chip-teal">Local storage + optional analytics</span>
       </div>
     </div>
   </section>
@@ -96,9 +108,9 @@
       <div class="card guide-section">
         <h2>Short version</h2>
         <ul class="check-list">
-          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>This website sets no cookies</strong> and loads no third-party analytics, ads, fonts or tracking scripts.</span></li>
-          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>The website stores one preference in <code>localStorage</code>: your dark/light theme choice.</span></li>
-          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>The Nook extension stores your data locally in browser profile storage (SQLite/OPFS, <code>localStorage</code> and extension-scoped storage) so features work offline.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Nook’s own website code sets no cookies</strong> and loads no ads, remote fonts or cross-site tracking scripts.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>When Google Analytics 4 is configured with a Measurement ID, Google may set analytics cookies such as <code>_ga</code> and <code>_ga_*</code> to measure aggregate traffic and referrers.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>The website stores one preference in <code>localStorage</code>: your dark/light theme choice. The Nook extension stores your data locally in browser profile storage so features work offline.</span></li>
         </ul>
       </div>
 
@@ -111,12 +123,13 @@
             </thead>
             <tbody>
               <tr><td><code>nook-site-theme</code></td><td>Browser <code>localStorage</code></td><td>Remembers whether you selected dark or light theme</td><td>Until you clear site data or change it</td></tr>
+              <tr><td><code>_ga</code>, <code>_ga_*</code> (optional)</td><td>Google Analytics 4 cookies</td><td>Distinguishes visitors and measures page views, referrers and CTA interactions when a Measurement ID is configured</td><td>Up to 2 years (Google-controlled)</td></tr>
               <tr><td>Fonts, images, video, scripts</td><td>Browser cache</td><td>Loads the page faster on repeat visits</td><td>Managed by your browser</td></tr>
-              <tr><td>GitHub Pages hosting</td><td>Server logs / hosting cookies</td><td>GitHub serves this static site as its hosting provider</td><td>Controlled by GitHub, not Nook</td></tr>
+              <tr><td>GitHub Pages / Cloudflare Pages hosting</td><td>Server logs / hosting cookies</td><td>The hosting provider serves this static site</td><td>Controlled by the hosting provider, not Nook</td></tr>
             </tbody>
           </table>
         </div>
-        <p>No cookie is set by Nook’s website code. No analytics events, session recordings, device fingerprints or personalised ads are used. If you click a link to an external website, that site may set its own cookies or use its own tracking under its privacy policy — Nook has no control over that.</p>
+        <p>Nook’s website code does not set its own cookies. No advertising, session recording or device fingerprinting scripts are used. If Google Analytics 4 is enabled, Google processes page-view and interaction data under its own privacy policy; the GA loader in <code>js/analytics.js</code> does nothing while the Measurement ID placeholder is unset. If you click a link to an external website, that site may set its own cookies or use its own tracking under its privacy policy — Nook has no control over that.</p>
       </section>
 
       <section class="card guide-section">
@@ -142,7 +155,7 @@
 
       <section class="card guide-section">
         <h2>4. Do Not Track / Global Privacy Control</h2>
-        <p>Because this website and the extension do not use analytics or advertising trackers, there are no tracking scripts to disable. Your browser’s normal privacy controls and clearing tools continue to apply.</p>
+        <p>Nook does not use advertising trackers. If you want to block optional Google Analytics 4, use a browser content blocker, clear Google Analytics cookies, or deploy the site with the placeholder Measurement ID left unset in <code>js/analytics.js</code>. Your browser’s normal privacy controls and clearing tools continue to apply.</p>
       </section>
 
       <section class="card guide-section">
@@ -211,7 +224,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> Nook · <a href="https://www.parenthesis.in" target="_blank" rel="noopener noreferrer">Parenthesis India Tech Solutions</a></span>
+      <span>© <span data-year>2026</span> Nook · <a href="https://www.parenthesis.in/" target="_blank" rel="noopener noreferrer">Parenthesis India Tech Solutions</a></span>
       <nav class="footer-policy-links" aria-label="Policies">
         <a href="../pages/privacy.html">Privacy Policy</a>
         <a href="../pages/terms.html">Terms of Use</a>
@@ -221,6 +234,7 @@
     </div>
   </div>
 </footer>
+<script src="../js/analytics.js" defer></script>
 <script src="../js/main.js" defer></script>
 
 </body>

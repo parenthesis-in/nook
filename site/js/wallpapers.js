@@ -468,6 +468,8 @@
     const show = (index) => {
       activeIndex = (index + previews.length) % previews.length;
       const item = previews[activeIndex];
+      imgEl.removeAttribute('srcset');
+      imgEl.removeAttribute('sizes');
       imgEl.src = assetUrl(item.full);
       imgEl.alt = item.alt;
       titleEl.textContent = item.title;
@@ -498,14 +500,15 @@
     };
 
     previews.forEach((item, index) => {
-      const srcset = item.thumb === item.full ? undefined : `${assetUrl(item.thumb)} 640w, ${assetUrl(item.full)} 1280w`;
+      const small = item.thumb.includes('-640.webp') ? item.thumb.replace('-640.webp', '-480.webp') : item.thumb;
+      const srcset = item.thumb === item.full ? undefined : `${assetUrl(small)} 480w, ${assetUrl(item.thumb)} 640w, ${assetUrl(item.full)} 1280w`;
       const img = el('img', {
-        src: assetUrl(item.thumb),
+        src: assetUrl(small),
         srcset,
         sizes: '(min-width: 1060px) 370px, (min-width: 640px) 50vw, 92vw',
         alt: item.alt,
-        width: 640,
-        height: 400,
+        width: 480,
+        height: 270,
         loading: 'lazy',
         decoding: 'async',
       });

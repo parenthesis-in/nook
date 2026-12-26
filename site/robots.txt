@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://parenthesis-in.github.io/nook/sitemap.xml
+Sitemap: https://nook.parenthesis.in/sitemap.xml

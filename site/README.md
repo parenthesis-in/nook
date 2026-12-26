@@ -69,7 +69,7 @@ No build step, backend, environment variables or secrets are required.
 
 ## Deployment (GitHub Pages)
 
-Expected URL: **https://parenthesis-in.github.io/nook/**
+Expected URL: **https://nook.parenthesis.in/** (GitHub Pages custom domain; Cloudflare Pages can serve the same `site/` folder).
 
 A dedicated workflow is included at `.github/workflows/pages.yml`. It deploys the `site/` folder whenever `master` changes under `site/` (or manually via `workflow_dispatch`). It does not touch the existing CI or Release workflows.
 
@@ -80,6 +80,24 @@ One-time repository setting (needs repository admin):
 3. Push/merge to `master` or run the **Deploy public website** workflow.
 
 The workflow uses `actions/configure-pages`, `actions/upload-pages-artifact` and `actions/deploy-pages` — the existing Pages settings are not modified in code.
+
+## Performance, SEO & hosting headers
+
+- **Non-blocking CSS:** each page inlines a small critical baseline style and loads `css/style.css` via `rel="preload"` + `onload` (with a `<noscript>` fallback). All JavaScript is deferred.
+- **Responsive images:** screenshots and landscape wallpapers have 480w/640w/1280w WebP variants and `srcset`/`sizes`; 4K originals are reserved for the copy-URL buttons.
+- **Structured data:** every page includes JSON-LD (`WebSite`, `SoftwareApplication`, `WebPage`/`CollectionPage`/`HowTo`, `BreadcrumbList`, and `ItemList` where useful).
+- **Canonical URL:** all canonical/Open Graph/sitemap URLs use `https://nook.parenthesis.in/`.
+- **HSTS:** `site/_headers` sends `Strict-Transport-Security` plus nosniff/frame/referrer/permissions headers on hosts that support `_headers` (Cloudflare Pages). GitHub Pages ignores `_headers`; enable **Enforce HTTPS** in GitHub Pages settings or put Cloudflare in front of the domain to add HSTS at the edge.
+
+## Google Analytics (optional)
+
+`site/js/analytics.js` loads Google Analytics 4 only when a valid Measurement ID is set:
+
+```js
+const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX'; // replace with your GA4 Measurement ID
+```
+
+While the placeholder is present, no Google Analytics script or request is loaded. Once configured, outbound/CTA events are sent as `nook_release_click`, `nook_github_click`, `nook_cta_click`, and `nook_contact_click`; mark any of these as conversions in GA4 if you want conversion reporting. The Privacy Policy and Cookie & Storage Policy already describe the optional GA4 cookies and data processing.
 
 ## Updating content
 
@@ -126,4 +144,4 @@ Nook does not host or redistribute wallpapers from external websites. Each exter
 ## Remaining manual configuration
 
 - Enable **GitHub Pages → Source: GitHub Actions** once in repository settings (requires admin).
-- If a custom domain or different repository name is used, update the canonical/Open Graph URLs and `sitemap.xml` from `https://parenthesis-in.github.io/nook/` to the new base URL.
+- If a custom domain or different repository name is used, update the canonical/Open Graph URLs and `sitemap.xml` from `https://nook.parenthesis.in/` to the new base URL.

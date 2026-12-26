@@ -8,7 +8,7 @@ This folder contains everything needed for the store submission. The packaged up
 1. Register a Chrome Web Store developer account at https://chrome.google.com/webstore/devconsole (one-time $5 fee,
    Google account + identity verification).
 2. Host the privacy policy publicly. The public website includes it at
-   `https://parenthesis-in.github.io/nook/pages/privacy.html` once GitHub Pages is enabled from the `site/` folder
+   `https://nook.parenthesis.in/pages/privacy.html` once GitHub Pages is enabled from the `site/` folder
    (source files: `site/pages/privacy.html`, `store/privacy-policy.md`). If Pages is not enabled yet, publish
    `store/privacy-policy.md` as a public Gist/Notion page and use that URL until the site is live.
 3. Decide the listing visibility:
