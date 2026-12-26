@@ -506,11 +506,15 @@ html[data-theme='light'] .chip-free {
   box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.7);
 }
 
+.nav-wrap > nav {
+  margin-left: auto;
+}
+
 .nav-links {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  margin-left: 0;
   list-style: none;
 }
 
@@ -583,6 +587,10 @@ html[data-theme='light'] .theme-toggle .icon-moon {
 @media (max-width: 960px) {
   .nav-toggle {
     display: inline-flex;
+  }
+
+  .nav-wrap > nav {
+    margin-left: auto;
   }
 
   .nav-links {
@@ -2305,13 +2313,9 @@ html[data-theme='light'] .card {
 .gallery-open img {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   transition: transform 0.5s var(--ease);
-}
-
-.gallery-card.tall .gallery-open img {
-  aspect-ratio: 3 / 4;
 }
 
 .gallery-card:hover .gallery-open img {

@@ -19,7 +19,7 @@ site/
 │   ├── images/         # OG image, poster, generated source thumbnails
 │   ├── screenshots/    # optimized WebP versions of Nook app screenshots
 │   ├── video/          # install guide MP4
-│   └── wallpapers/     # Nook starter previews + original showcase SVGs
+│   └── wallpapers/     # Nook starter previews + 4K high-quality landscape files
 ├── css/style.css
 ├── js/main.js          # theme, mobile nav, reveal, back-to-top
 ├── js/wallpapers.js    # wallpaper data + filtering + gallery lightbox
@@ -104,8 +104,7 @@ The generated pages are static HTML. For a one-off page edit, edit the HTML file
 ## Assets and credits
 
 - **Nook app screenshots** (WebP, 640w/1280w) — from the project’s own `store/screenshots/` captures of the real extension.
-- **Nook starter wallpapers** — the six bundled starter scenes from `public/wallpapers/` (already part of the Nook project). Optimized 640w/1280w previews live in `assets/wallpapers/`; full 2400×1350 originals live in `assets/wallpapers/high/` for the highest-quality copy URL buttons.
-- **Original showcase artwork** (`minimal-arches`, `abstract-tides`, `architecture-lines`, `space-phases`, `seasonal-ember`) — vector illustrations created for this public website.
+- **Nook starter wallpapers** — the six bundled landscape scenes from `public/wallpapers/` (already part of the Nook project). Optimized 640w/1280w previews live in `assets/wallpapers/`; 3840×2160 (4K) landscape versions live in `assets/wallpapers/high/` for the highest-quality copy URL buttons.
 - **Source thumbnails** — original abstract vector covers generated for the directory cards; no third-party wallpapers are bundled.
 - **Source/resource favicons** — small site icons cached locally for card identification; all trademarks belong to their respective owners.
 - **Install guide video** — copy of `store/nook-install-guide.mp4` with poster image; created for Nook.
