@@ -1554,6 +1554,76 @@ html[data-theme='light'] .card {
   max-width: 760px;
 }
 
+.footer-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.footer-policy-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.footer-policy-links a:hover {
+  color: var(--accent);
+}
+
+.policy-body {
+  max-width: 920px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.policy-body > * {
+  min-width: 0;
+}
+
+.policy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.policy-body .guide-section h2 {
+  margin-bottom: 12px;
+}
+
+.policy-body .guide-section h3 {
+  margin-top: 22px;
+}
+
+.policy-body .guide-section a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.policy-body .guide-section a:hover {
+  text-decoration-color: currentColor;
+}
+
+.policy-body .table-wrap {
+  margin-top: 16px;
+}
+
+.policy-body ul.bullets {
+  list-style: disc;
+  padding-left: 20px;
+  margin-top: 10px;
+  display: grid;
+  gap: 7px;
+}
+
+.policy-body ul.bullets li {
+  color: var(--text-2);
+  font-size: 0.94rem;
+}
+
 @media (max-width: 860px) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;

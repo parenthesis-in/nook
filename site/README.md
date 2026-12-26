@@ -25,9 +25,12 @@ site/
 ├── js/wallpapers.js    # wallpaper data + filtering + gallery lightbox
 ├── js/resources.js     # resource hub data + rendering
 ├── pages/
+│   ├── cookies.html
 │   ├── features.html
 │   ├── guide.html
+│   ├── privacy.html
 │   ├── resources.html
+│   ├── terms.html
 │   └── wallpapers.html
 ├── robots.txt
 ├── sitemap.xml
@@ -41,6 +44,7 @@ site/
 - **`pages/wallpapers.html`** — 13 curated external wallpaper sites with search, category chips, pricing filter, alphabetical sort, clear-filters, masonry gallery + accessible lightbox, and wallpaper usage/resolution/licensing guidance.
 - **`pages/guide.html`** — install video, how to load the extension, dashboard tour, tasks, timer, wallpaper customization, frequently visited sites and troubleshooting.
 - **`pages/resources.html`** — official Nook links separated from third-party wallpaper, productivity, design and developer resources.
+- **`pages/privacy.html`**, **`pages/terms.html`**, **`pages/cookies.html`** — Privacy Policy, Terms of Use and Cookie & Storage Policy, linked from every footer.
 
 ## Preview locally
 

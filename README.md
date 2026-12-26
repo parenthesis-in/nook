@@ -22,7 +22,7 @@ python3 -m http.server 4173 --directory site
 # http://localhost:4173/
 ```
 
-Deployment is handled by `.github/workflows/pages.yml` (GitHub Pages, source: GitHub Actions). Expected URL: **https://parenthesis-in.github.io/nook/**. See [`site/README.md`](site/README.md) for architecture, content updates and one-time Pages setup.
+The site also includes public policy pages — [Privacy Policy](site/pages/privacy.html), [Terms of Use](site/pages/terms.html) and [Cookie & Storage Policy](site/pages/cookies.html) — linked from every footer. Deployment is handled by `.github/workflows/pages.yml` (GitHub Pages, source: GitHub Actions). Expected URL: **https://parenthesis-in.github.io/nook/**. See [`site/README.md`](site/README.md) for architecture, content updates and one-time Pages setup.
 
 ## Quick start
 

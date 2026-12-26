@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy — Nook</title>
+  <meta name="description" content="Nook Privacy Policy: local-first storage, no accounts or analytics, optional network requests only when you choose them, and how the public website handles data.">
+  <link rel="canonical" href="https://parenthesis-in.github.io/nook/pages/privacy.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nook">
+  <meta property="og:title" content="Privacy Policy — Nook">
+  <meta property="og:description" content="Nook Privacy Policy: local-first storage, no accounts or analytics, optional network requests only when you choose them, and how the public website handles data.">
+  <meta property="og:url" content="https://parenthesis-in.github.io/nook/pages/privacy.html">
+  <meta property="og:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Nook — Your space. Your focus. Your day.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy — Nook">
+  <meta name="twitter:description" content="Nook Privacy Policy: local-first storage, no accounts or analytics, optional network requests only when you choose them, and how the public website handles data.">
+  <meta name="twitter:image" content="https://parenthesis-in.github.io/nook/assets/images/og-home.jpg">
+  <meta name="theme-color" content="#0b1016">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icons/icon32.png">
+  <link rel="icon" type="image/png" sizes="128x128" href="../assets/icons/icon128.png">
+  <link rel="apple-touch-icon" href="../assets/icons/icon128.png">
+  <link rel="stylesheet" href="../css/style.css">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('nook-site-theme');
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header" data-header>
+  <div class="container nav-wrap">
+    <a class="brand" href="../index.html" aria-label="Nook home">
+      <img src="../assets/icons/logo.svg" alt="" width="36" height="36">
+      <span>Nook</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="primary-nav" data-nav-links>
+        <li><a class="nav-link" href="../index.html#overview">Overview</a></li>
+        <li><a class="nav-link" href="../pages/features.html">Features</a></li>
+        <li><a class="nav-link" href="../pages/wallpapers.html">Wallpapers</a></li>
+        <li><a class="nav-link" href="../pages/resources.html">Resources</a></li>
+        <li><a class="nav-link" href="../pages/guide.html">Guide</a></li>
+        <li><a class="nav-link" href="https://github.com/parenthesis-in/nook" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="../pages/features.html">Explore Nook</a></li>
+      </ul>
+    </nav>
+    <div class="nav-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.9 4.9 1.4 1.4"/><path d="m17.7 17.7 1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.9 19.1 1.4-1.4"/><path d="m17.7 6.3 1.4-1.4"/></svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-controls="primary-nav" aria-expanded="false" aria-label="Open navigation menu">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Privacy Policy</span>
+    </nav>
+  </div>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow">Policies</div>
+      <h1>Nook <span class="text-gradient">Privacy Policy</span></h1>
+      <p class="lead">A plain-language explanation of what Nook stores, when it connects to the network, and the choices you have. It covers both the Nook browser extension and this public website.</p>
+      <div class="page-stats">
+        <span class="chip chip-accent">Effective 24 December 2026</span>
+        <span class="chip">Last updated 26 December 2026</span>
+        <span class="chip chip-teal">No accounts · No analytics</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="container policy-body">
+      <div class="card guide-section">
+        <h2>The short version</h2>
+        <ul class="check-list">
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Nook has <strong>no user accounts, no analytics, no telemetry, no advertising and no developer-operated server</strong>.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Your tasks, notes, quotes, focus history, settings and wallpapers are stored <strong>only on your device</strong> inside your browser profile using SQLite/OPFS and localStorage.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Nook does not sell, rent or share your data. Network requests are <strong>off by default</strong> and happen only for features you deliberately use.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>This website has no cookies, no analytics scripts, no third-party fonts or remote scripts. It only remembers your theme choice in your browser’s localStorage.</span></li>
+        </ul>
+      </div>
+
+      <section class="card guide-section">
+        <h2>1. Scope</h2>
+        <p>This policy applies to the <strong>Nook browser extension</strong> for Chrome, Edge, Brave and Arc, and to the <strong>Nook public website</strong> at <a href="../index.html">parenthesis-in.github.io/nook/</a>.</p>
+        <p>Nook is a local-first productivity tool. Most of what the extension does happens entirely inside your browser. The sections below explain the limited exceptions.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>2. Data stored on your device</h2>
+        <p>The extension stores the following locally in your browser profile: tasks and lists, notes and their revision history, quotes and mantras you add, countdowns, focus sessions and statistics, settings, saved wallpapers (including images you upload or fetch from a URL), quick links, tab stashes, launchers, metrics you configure, blocked domains and schedules, and cached weather data.</p>
+        <p>This data is not transmitted to the developer. It stays in your browser profile until you delete it from <strong>Settings → Data &amp; backups → Factory reset Nook</strong>, remove the extension, or clear the browser’s site/extension data.</p>
+        <p>On the public website, the only browser storage we use is a single <code>localStorage</code> preference named <code>nook-site-theme</code> so the site remembers whether you chose the dark or light theme. The site does not set cookies or use tracking pixels.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>3. Optional network requests</h2>
+        <p>Nook makes no outbound network requests by default. It contacts a third party only when you choose a feature that requires it:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">When it connects</th><th scope="col">What is sent</th><th scope="col">Destination</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Weather</strong> (off by default)</td>
+                <td>After you enter a city and connect, press refresh, or choose “Use my current location”</td>
+                <td>City name or coordinates, weather request parameters, and an API key you supply for OpenWeatherMap</td>
+                <td>Open-Meteo or OpenWeatherMap</td>
+              </tr>
+              <tr>
+                <td><strong>JSON metric feeds</strong> (opt-in)</td>
+                <td>After you add an endpoint and save or poll it</td>
+                <td>A plain HTTP GET without cookies or credentials</td>
+                <td>The endpoint URL you enter</td>
+              </tr>
+              <tr>
+                <td><strong>Photo from URL</strong></td>
+                <td>After you paste an image URL and press Fetch &amp; add</td>
+                <td>A GET request for the image body</td>
+                <td>The image host you enter</td>
+              </tr>
+              <tr>
+                <td><strong>Search and links</strong></td>
+                <td>When you submit a search or click a link</td>
+                <td>Your search query or the URL you open</td>
+                <td>The search engine or website you chose</td>
+              </tr>
+              <tr>
+                <td><strong>Bug report email</strong></td>
+                <td>Only when you press the email action</td>
+                <td>Opens a draft in your own email app with the content you choose to include</td>
+                <td>Your email provider (nothing is sent by Nook)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Optional host access is requested one site at a time when you choose it — for example a blocked site, weather provider, JSON endpoint or image URL. Nook does not read those sites except to provide the feature you requested.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>4. This public website</h2>
+        <p>This website is a static site hosted with GitHub Pages. It loads all fonts, icons, screenshots, previews and scripts from this repository; it does not embed third-party analytics, advertising, comment systems or remote fonts.</p>
+        <p>Like most hosting providers, GitHub may process standard technical information when serving a page — such as an IP address, browser user agent, requested URL and timestamp — under GitHub’s own privacy practices. Nook does not receive or combine that information with analytics.</p>
+        <p>Links to external wallpaper directories and third-party tools open in a new tab. Those sites are independent and have their own privacy policies and terms; Nook does not control them and does not send your local Nook data to them.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>5. Bug reports and diagnostics</h2>
+        <p>The <strong>Report a bug</strong> dialog builds a report locally inside the extension. It can include your description and steps, application/diagnostics information, and recent in-memory session logs if you leave that option enabled. Logs are held in memory and sanitized for tokens and keys.</p>
+        <p>Nook does not include task, note or password contents in the report and never sends it automatically. You review the report and choose whether to copy it, download it, or open a draft in your own email app addressed to <a href="mailto:parenthesis.in@gmail.com">parenthesis.in@gmail.com</a>.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>6. Extension permissions</h2>
+        <ul class="bullets">
+          <li><strong>storage / unlimitedStorage</strong> — save local Nook data and locally stored wallpaper images.</li>
+          <li><strong>alarms</strong> — schedule Pomodoro timing, pause expiry and background heartbeat while tabs are closed.</li>
+          <li><strong>declarativeNetRequest / declarativeNetRequestWithHostAccess</strong> — apply Focus Blocker rules for domains you explicitly add and grant access to.</li>
+          <li><strong>tabs / tabGroups</strong> — capture tabs when you click Stash this window, and open launcher groups you configured.</li>
+          <li><strong>offscreen</strong> — run the bundled local SQLite WebAssembly worker and play the locally synthesized completion chime.</li>
+          <li><strong>notifications</strong> — optional desktop notifications when a focus block completes.</li>
+          <li><strong>bookmarks</strong> — read-only bookmarks viewer.</li>
+          <li><strong>topSites / favicon</strong> — render the on-device Frequently visited widget using Chrome’s local top-sites list and local favicon cache; never uploaded or fetched from third-party favicon services.</li>
+          <li><strong>geolocation</strong> — optional weather only after you press “Use my current location” or enable weather with no city. Coordinates stay local and go only to your chosen weather provider; the developer never receives them.</li>
+          <li><strong>optional host permissions</strong> — requested at runtime only for specific sites you choose for blocker, weather, metric or photo-URL features.</li>
+        </ul>
+      </section>
+
+      <section class="card guide-section">
+        <h2>7. Sharing, retention and deletion</h2>
+        <p>Nook does not sell, rent, trade or share your data with advertisers or data brokers. There is no developer server that receives your local Nook data. Limited third-party processing occurs only through the optional requests described above, GitHub’s hosting of this website, or your own email provider if you choose to email a bug report.</p>
+        <p>Local Nook data remains on your device until you delete it. You can erase it with <strong>Settings → Data &amp; backups → Factory reset Nook</strong>, by removing the extension, or by clearing the browser profile/site data. Backup files you export are under your own control and should be stored securely.</p>
+        <p>If you email us, we receive your email address and message content through our email provider and use them only to respond to your inquiry. Recommended backup files and encrypted vaults are never sent to us by Nook.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>8. Children’s privacy</h2>
+        <p>Nook is a general productivity tool and is not directed at children. Nook does not knowingly collect personal information from anyone, including children.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>9. Changes to this policy</h2>
+        <p>If this policy changes, the updated version will be published on this page with a new effective or last-updated date. Material changes will be reflected clearly on this website.</p>
+      </section>
+
+      <section class="card guide-section">
+        <h2>10. Contact</h2>
+        <p>Questions about this policy or Nook’s privacy practices? Email <a href="mailto:parenthesis.in@gmail.com">parenthesis.in@gmail.com</a>, or use <strong>Settings → About → Report a bug</strong> inside Nook to prepare a diagnostic draft.</p>
+        <div class="callout teal"><strong>Related policies:</strong> <a href="../pages/terms.html">Terms of Use</a> · <a href="../pages/cookies.html">Cookie &amp; Storage Policy</a></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="section page-cta">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <div>
+          <div class="eyebrow">Local-first by design</div>
+          <h2>Your data. Your browser. Your call.</h2>
+          <p>Explore how Nook keeps your day private, or return to the feature overview.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="../pages/features.html">Explore features <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+          <a class="btn" href="../index.html">Back to home <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html">
+          <img src="../assets/icons/logo.svg" alt="" width="36" height="36" loading="lazy">
+          <span>Nook</span>
+        </a>
+        <p><strong>Your space. Your focus. Your day.</strong> A quiet, local-first new-tab dashboard for planning, focus and the links you use every day.</p>
+        <p class="footer-note">Nook does not host or redistribute third-party wallpapers. Preview artwork comes from Nook’s bundled starter library or original artwork created for this showcase; external wallpaper sites keep their own licenses and terms.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="../index.html">Home</a></li>
+          <li><a href="../pages/features.html">Features</a></li>
+          <li><a href="../pages/wallpapers.html">Wallpapers</a></li>
+          <li><a href="../pages/resources.html">Resources</a></li>
+          <li><a href="../pages/guide.html">Guide</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Nook project</h3>
+        <ul>
+          <li><a href="https://github.com/parenthesis-in/nook" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
+          <li><a href="https://github.com/parenthesis-in/nook/issues" target="_blank" rel="noopener noreferrer">Report an Issue ↗</a></li>
+          <li><a href="https://github.com/parenthesis-in/nook/releases/latest" target="_blank" rel="noopener noreferrer">Latest Release ↗</a></li>
+          <li><a href="mailto:parenthesis.in@gmail.com">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Wallpaper sources</h3>
+        <ul>
+          <li><a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash ↗</a></li>
+          <li><a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">Pexels ↗</a></li>
+          <li><a href="https://wallhaven.cc/" target="_blank" rel="noopener noreferrer">Wallhaven ↗</a></li>
+          <li><a href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Images ↗</a></li>
+          <li><a href="https://www.esa.int/ESA_Multimedia/Images" target="_blank" rel="noopener noreferrer">ESA Multimedia ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Nook · Parenthesis India Tech Solutions</span>
+      <nav class="footer-policy-links" aria-label="Policies">
+        <a href="../pages/privacy.html">Privacy Policy</a>
+        <a href="../pages/terms.html">Terms of Use</a>
+        <a href="../pages/cookies.html">Cookie &amp; Storage</a>
+      </nav>
+      <span>Version 1.2.7 · Last updated December 2026</span>
+    </div>
+  </div>
+</footer>
+<script src="../js/main.js" defer></script>
+
+</body>
+</html>

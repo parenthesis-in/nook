@@ -7,8 +7,10 @@ This folder contains everything needed for the store submission. The packaged up
 
 1. Register a Chrome Web Store developer account at https://chrome.google.com/webstore/devconsole (one-time $5 fee,
    Google account + identity verification).
-2. Host the privacy policy publicly. Easiest: create a public GitHub repository or GitHub Pages site and paste
-   `store/privacy-policy.md` (or upload it as a public Gist/Notion page). Copy the public URL.
+2. Host the privacy policy publicly. The public website includes it at
+   `https://parenthesis-in.github.io/nook/pages/privacy.html` once GitHub Pages is enabled from the `site/` folder
+   (source files: `site/pages/privacy.html`, `store/privacy-policy.md`). If Pages is not enabled yet, publish
+   `store/privacy-policy.md` as a public Gist/Notion page and use that URL until the site is live.
 3. Decide the listing visibility:
    - **Unlisted** = only people with the link can install (good for first testing).
    - **Public** = searchable in the Chrome Web Store.
