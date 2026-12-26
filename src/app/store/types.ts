@@ -41,6 +41,8 @@ export interface BlockStatusInfo {
   activeCount: number;
   enabledCount: number;
   permissionGranted: boolean;
+  pauseMinutes?: number;
+  error?: string | null;
   updatedAt: number;
   webPreview?: boolean;
 }

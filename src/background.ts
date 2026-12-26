@@ -8,7 +8,7 @@
  * and opt-in metric polling.
  */
 import { DEFAULT_SETTINGS } from './shared/defaults';
-import { isInTimeWindow, parseTimeToMinutes } from './shared/date';
+import { isBlockScheduleActive, sanitizeBlockedDomain as sanitizeDomain } from './shared/blocker';
 import {
   TIMER_PAUSE_KEY,
   TIMER_STORAGE_KEY,
@@ -137,24 +137,31 @@ async function playChime(chime: 'complete' | 'break' | 'breakOver'): Promise<voi
   }
 }
 
-async function getSetting<K extends keyof typeof DEFAULT_SETTINGS>(key: K): Promise<(typeof DEFAULT_SETTINGS)[K]> {
+/** Reads a setting from SQLite. Throws on database/parse failure so callers
+ *  that must not silently fall back to defaults (e.g. the blocker) can react. */
+async function getSettingStrict<K extends keyof typeof DEFAULT_SETTINGS>(key: K): Promise<(typeof DEFAULT_SETTINGS)[K]> {
   const fallback = DEFAULT_SETTINGS[key];
-  try {
-    const rows = await dbRpc<{ value_json: string }[]>('query', {
-      sql: 'SELECT value_json FROM settings WHERE key = ?',
-      params: [key],
-    });
-    if (rows?.[0]) {
-      const parsed = JSON.parse(rows[0].value_json);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
-        return { ...(fallback as object), ...parsed } as (typeof DEFAULT_SETTINGS)[K];
-      }
-      return (parsed ?? fallback) as (typeof DEFAULT_SETTINGS)[K];
+  const rows = await dbRpc<{ value_json: string }[]>('query', {
+    sql: 'SELECT value_json FROM settings WHERE key = ?',
+    params: [key],
+  });
+  if (rows?.[0]) {
+    const parsed = JSON.parse(rows[0].value_json);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
+      return { ...(fallback as object), ...parsed } as (typeof DEFAULT_SETTINGS)[K];
     }
-  } catch (err) {
-    console.warn(`[nook-bg] could not read setting "${String(key)}"`, err);
+    return (parsed ?? fallback) as (typeof DEFAULT_SETTINGS)[K];
   }
   return fallback;
+}
+
+async function getSetting<K extends keyof typeof DEFAULT_SETTINGS>(key: K): Promise<(typeof DEFAULT_SETTINGS)[K]> {
+  try {
+    return await getSettingStrict(key);
+  } catch (err) {
+    console.warn(`[nook-bg] could not read setting "${String(key)}"`, err);
+    return DEFAULT_SETTINGS[key];
+  }
 }
 
 async function bumpDataRev(reason: string): Promise<void> {
@@ -407,33 +414,37 @@ async function updateBadge(state: TimerState | null): Promise<void> {
 /* Site blocker (declarativeNetRequest dynamic rules)                  */
 /* ------------------------------------------------------------------ */
 
-function sanitizeDomain(raw: string): string | null {
-  let d = (raw ?? '').trim().toLowerCase();
-  if (!d) return null;
-  d = d.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '').replace(/^\*\./, '').replace(/\.+$/, '');
-  if (!/^[a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?(\.[a-z0-9\u00a1-\uffff]([a-z0-9\u00a1-\uffff-]*[a-z0-9\u00a1-\uffff])?)+$/i.test(d)) {
-    return null;
-  }
-  try {
-    const url = new URL(`https://${d}/`);
-    return url.hostname.replace(/^www\./, '');
-  } catch {
-    return d;
-  }
+function blockedPageUrlFor(originalUrl: string): string {
+  return `${chrome.runtime.getURL('blocked.html')}#url=${originalUrl}`;
 }
 
-function isBlockScheduleActive(now: number, blocker: BlockerSettings): boolean {
-  const d = new Date(now);
-  const cur = d.getHours() * 60 + d.getMinutes();
-  const start = parseTimeToMinutes(blocker.scheduleStart);
-  const end = parseTimeToMinutes(blocker.scheduleEnd);
-  if (start === end) return false;
-  if (start < end) {
-    return blocker.scheduleDays.includes(d.getDay()) && isInTimeWindow(cur, start, end);
+/** Open tabs on a newly-active blocked domain should not stay usable. */
+async function redirectOpenBlockedTabs(domains: string[]): Promise<void> {
+  const blocked = Array.from(new Set(domains.map((d) => sanitizeDomain(d)).filter((d): d is string => Boolean(d))));
+  if (!blocked.length) return;
+  try {
+    const tabs = await chrome.tabs.query({});
+    for (const tab of tabs) {
+      if (tab.id == null || !tab.url) continue;
+      let host = '';
+      try {
+        const url = new URL(tab.url);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+        host = url.hostname.toLowerCase().replace(/^www\./, '');
+      } catch {
+        continue;
+      }
+      const matches = blocked.some((domain) => host === domain || host.endsWith(`.${domain}`));
+      if (!matches) continue;
+      try {
+        await chrome.tabs.update(tab.id, { url: blockedPageUrlFor(tab.url) });
+      } catch (err) {
+        console.warn('[nook-bg] could not redirect blocked tab', err);
+      }
+    }
+  } catch (err) {
+    console.warn('[nook-bg] could not query open tabs for blocking', err);
   }
-  // Overnight: the "day" is the day the window started.
-  const effDay = cur >= start ? d.getDay() : (d.getDay() + 6) % 7;
-  return blocker.scheduleDays.includes(effDay) && isInTimeWindow(cur, start, end);
 }
 
 let blockerSyncChain: Promise<any> = Promise.resolve();
@@ -446,7 +457,59 @@ function syncBlockRules(): Promise<BlockStatus> {
     const local = await chrome.storage.local.get(TIMER_PAUSE_KEY);
     const pauseUntil = Number(local[TIMER_PAUSE_KEY] ?? 0);
     const paused = pauseUntil > now;
-    const blocker = await getSetting('blocker');
+
+    /**
+     * A failed database read must never look like "blocker disabled / no
+     * domains": keep the currently installed DNR rules, report the error, and
+     * let the 1-minute heartbeat retry the sync.
+     */
+    const keepRulesOnError = async (what: string, err: unknown): Promise<BlockStatus> => {
+      console.warn(`[nook-bg] could not load ${what}; keeping existing blocking rules`, err);
+      try {
+        await ensureAlarms();
+      } catch {
+        /* best-effort retry scheduling via heartbeat */
+      }
+      let previous: BlockStatus | undefined;
+      try {
+        previous = (await chrome.storage.local.get(BLOCK_STATUS_KEY))[BLOCK_STATUS_KEY] as BlockStatus | undefined;
+      } catch {
+        /* ignore */
+      }
+      let existingRuleCount = 0;
+      try {
+        existingRuleCount = (await chrome.declarativeNetRequest.getDynamicRules()).length;
+      } catch {
+        /* ignore */
+      }
+      const status: BlockStatus = {
+        blockerEnabled: previous?.blockerEnabled ?? false,
+        focusActive,
+        scheduleActive: previous?.scheduleActive ?? false,
+        paused,
+        pauseUntil: paused ? pauseUntil : null,
+        activeCount: previous?.activeCount ?? existingRuleCount,
+        enabledCount: previous?.enabledCount ?? 0,
+        permissionGranted: previous?.permissionGranted ?? true,
+        pauseMinutes: previous?.pauseMinutes ?? 5,
+        error: `Couldn’t load ${what}. Existing blocking rules were kept; retrying automatically.`,
+        updatedAt: now,
+      };
+      try {
+        await chrome.storage.local.set({ [BLOCK_STATUS_KEY]: status });
+      } catch {
+        /* ignore */
+      }
+      return status;
+    };
+
+    let blocker: BlockerSettings;
+    try {
+      blocker = await getSettingStrict('blocker');
+    } catch (err) {
+      return keepRulesOnError('blocker settings', err);
+    }
+
     // Only the domains the user explicitly blocked (and granted access to) are matched.
     let grantedOrigins: string[] = [];
     let allUrls = false;
@@ -473,17 +536,18 @@ function syncBlockRules(): Promise<BlockStatus> {
     };
     let permissionGranted = true;
 
-    let rows: { id: number; domain: string; rule_id: number; block_mode: BlockMode }[] = [];
+    let rows: { id: number; domain: string; rule_id: number; block_mode: BlockMode }[];
     try {
       rows = await dbRpc('query', {
         sql: 'SELECT id, domain, rule_id, block_mode FROM blocked_domains WHERE is_enabled = 1 ORDER BY id ASC',
       });
     } catch (err) {
-      console.warn('[nook-bg] could not load blocked domains', err);
+      return keepRulesOnError('blocked sites', err);
     }
 
     const scheduleActive = isBlockScheduleActive(now, blocker);
     const rules: chrome.declarativeNetRequest.Rule[] = [];
+    const activeDomains: string[] = [];
     const seenRuleIds = new Set<number>();
     let activeCount = 0;
 
@@ -504,11 +568,18 @@ function syncBlockRules(): Promise<BlockStatus> {
         const id = Number(row.rule_id);
         if (!Number.isInteger(id) || id < 1 || seenRuleIds.has(id)) continue;
         seenRuleIds.add(id);
+        activeDomains.push(domain);
         rules.push({
           id,
           priority: 1,
-          action: { type: 'redirect' as chrome.declarativeNetRequest.RuleActionType, redirect: { extensionPath: '/blocked.html' } },
+          // Pass the original URL to the blocked page via the fragment so it
+          // can show the correct domain and resume it after a pause.
+          action: {
+            type: 'redirect' as chrome.declarativeNetRequest.RuleActionType,
+            redirect: { regexSubstitution: `${chrome.runtime.getURL('blocked.html')}#url=\\0` },
+          },
           condition: {
+            regexFilter: '^https?://.*',
             requestDomains: [domain],
             resourceTypes: ['main_frame' as chrome.declarativeNetRequest.ResourceType],
           },
@@ -526,6 +597,12 @@ function syncBlockRules(): Promise<BlockStatus> {
       console.warn('[nook-bg] declarativeNetRequest update failed', err);
     }
 
+    // Tabs that are already open on a newly-active blocked domain should not
+    // stay usable; redirect them now (new navigations are handled by DNR).
+    if (activeDomains.length) {
+      await redirectOpenBlockedTabs(activeDomains);
+    }
+
     const status: BlockStatus = {
       blockerEnabled: blocker.enabled,
       focusActive,
@@ -535,6 +612,8 @@ function syncBlockRules(): Promise<BlockStatus> {
       activeCount,
       enabledCount: rows.length,
       permissionGranted,
+      pauseMinutes: Math.max(1, Math.min(60, Math.round(Number(blocker.pauseMinutes) || 5))),
+      error: null,
       updatedAt: now,
     };
     try {
@@ -559,6 +638,8 @@ interface BlockStatus {
   activeCount: number;
   enabledCount: number;
   permissionGranted: boolean;
+  pauseMinutes: number;
+  error: string | null;
   updatedAt: number;
 }
 

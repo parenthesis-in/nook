@@ -1,3 +1,30 @@
+/** Regions that conventionally use Fahrenheit for everyday weather. */
+const FAHRENHEIT_REGIONS = new Set(['US', 'LR', 'MM', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH']);
+
+/**
+ * Pick a sensible default temperature unit from a BCP-47 locale (or the
+ * browser's current language when omitted). US-style locales default to
+ * Fahrenheit; everything else defaults to Celsius.
+ */
+export function defaultWeatherUnitsForLocale(locale?: string | null): 'imperial' | 'metric' {
+  const candidates: string[] = [];
+  if (locale) candidates.push(locale);
+  if (typeof navigator !== 'undefined') {
+    if (navigator.language) candidates.push(navigator.language);
+    if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+  }
+  for (const candidate of candidates) {
+    try {
+      const loc = new Intl.Locale(candidate);
+      const region = (loc.region || loc.maximize().region || '').toUpperCase();
+      if (region) return FAHRENHEIT_REGIONS.has(region) ? 'imperial' : 'metric';
+    } catch {
+      /* try the next candidate */
+    }
+  }
+  return 'metric';
+}
+
 export type WeatherIconName =
   | 'sun'
   | 'sunrise'

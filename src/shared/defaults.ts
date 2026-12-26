@@ -6,6 +6,7 @@ import type {
   WidgetId,
   WidgetLayout,
 } from './types';
+import { defaultWeatherUnitsForLocale } from './weather';
 
 export const APP_VERSION = '1.2.5';
 
@@ -110,7 +111,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     lat: null,
     lon: null,
     apiKey: '',
-    units: 'imperial',
+    units: defaultWeatherUnitsForLocale(),
     ttlMinutes: 30,
   },
   weather_cache: null,

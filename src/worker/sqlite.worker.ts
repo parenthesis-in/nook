@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { APP_VERSION } from '../shared/defaults';
+import { prepareBackupForImport, sanitizeBackupForExport } from '../shared/backup';
 import { getDayBounds, toLocalDateKey, addDaysToDateKey } from '../shared/date';
 import type { FocusStats, JsonBackup, LocalSearchResults } from '../shared/types';
 import { runMigrations, seedDatabase, rebuildFts, SCHEMA_VERSION } from './schema';
@@ -282,14 +283,22 @@ function tableColumns(table: string): string[] {
 
 async function importJsonBackup(backup: JsonBackup): Promise<{ ok: true }> {
   ensureDb();
-  if (!backup || backup.format !== 'nook-backup' || typeof backup.tables !== 'object') {
-    throw new Error('This is not a Nook JSON archive.');
+  // JSON exports intentionally omit the weather API key. When restoring on
+  // the same device, carry the locally stored key over without reading it from
+  // the backup file.
+  let localWeatherApiKey = '';
+  try {
+    const row = db.selectObject("SELECT value_json FROM settings WHERE key='weather'") as { value_json?: string } | undefined;
+    if (row?.value_json) {
+      const localWeather = JSON.parse(row.value_json);
+      if (localWeather && typeof localWeather.apiKey === 'string') localWeatherApiKey = localWeather.apiKey;
+    }
+  } catch {
+    /* ignore malformed local settings */
   }
-  if (backup.version !== 1) {
-    throw new Error(`Unsupported archive version: ${String((backup as any).version)}`);
-  }
+  const prepared = prepareBackupForImport(backup, localWeatherApiKey);
   for (const table of KNOWN_TABLES) {
-    const rows = (backup.tables as any)[table];
+    const rows = (prepared.tables as any)[table];
     if (rows !== undefined && !Array.isArray(rows)) {
       throw new Error(`Archive table "${table}" is not an array.`);
     }
@@ -301,7 +310,7 @@ async function importJsonBackup(backup: JsonBackup): Promise<{ ok: true }> {
       db.exec(`DELETE FROM "${table}"`);
     }
     for (const table of KNOWN_TABLES) {
-      const rows = (backup.tables as any)[table];
+      const rows = (prepared.tables as any)[table];
       if (!Array.isArray(rows) || rows.length === 0) continue;
       const cols = new Set(tableColumns(table));
       for (const rawRow of rows) {
@@ -351,13 +360,13 @@ async function exportJsonBackup(): Promise<JsonBackup> {
       tables[table] = [];
     }
   }
-  return {
+  return sanitizeBackupForExport({
     format: 'nook-backup',
     version: 1,
     appVersion: APP_VERSION,
     exportedAt: Date.now(),
     tables,
-  };
+  });
 }
 
 async function resetEverything(): Promise<{ ok: true }> {

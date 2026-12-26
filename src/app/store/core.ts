@@ -1,35 +1,17 @@
 import type { StateCreator } from 'zustand';
-import { cloneDefaults } from '../../shared/defaults';
 import { getDateKey, toLocalDateKey } from '../../shared/date';
 import { computeGoalSync, pickNextInPool } from '../../shared/selectors';
 import { TIMER_STORAGE_KEY } from '../../shared/timer';
 import type {
   AppSettings,
-  BlockedDomain,
-  Countdown,
   DailyGoal,
-  FocusStats,
-  Metric,
-  MetricHistory,
-  MetricSource,
-  Note,
-  QuickLink,
   Quote,
-  SettingKey,
-  TabGroup,
-  TabGroupLink,
-  TabStash,
-  TabStashItem,
-  Task,
-  TaskList,
-  TimerState,
   Wallpaper,
   WallpaperAdjustments,
   WallpaperRotation,
   WidgetId,
 } from '../../shared/types';
 import {
-  bundledStaticUrl,
   defaultWallpaperUrl,
   deleteWallpaperAsset,
   ensureBundledWallpapersInOpfs,
@@ -48,8 +30,15 @@ import {
   storageGet,
   storageSet,
 } from '../platform';
-import { blockerStatus as blockerStatusRpc, blockerSync as blockerSyncRpc, db, ensureBackground, timerGet } from '../rpc';
+import { blockerStatus as blockerStatusRpc, db, ensureBackground, timerGet } from '../rpc';
 import { fetchWeather } from '../weather';
+import {
+  afterSettingsChanged,
+  applyTimerAudio,
+  handleTimerStorageChange,
+  scheduleStatsRefresh,
+} from './coreRuntime';
+import { initialCoreState, loadCoreData } from './coreLoaders';
 import {
   BLOCK_STATUS_KEY,
   DATA_REV_KEY,
@@ -57,243 +46,13 @@ import {
   isPlainObject,
   notifySync,
   persistNow,
-  readSnapshot,
   schedulePersist,
   setupSyncChannel,
-  settingsFromRows,
   writeSetting,
 } from './helpers';
 import type { AppStore, CoreSlice } from './types';
 
-/* ------------------------------------------------------------------ */
-/* Initial state (synchronous snapshot for instant first paint)        */
-/* ------------------------------------------------------------------ */
-
-function initialCoreState() {
-  const snap = readSnapshot();
-  const settings = snap?.settings ?? cloneDefaults();
-  let wallpaperUrl = defaultWallpaperUrl();
-  let activeWallpaper: Wallpaper | null = null;
-  if (snap?.wallpapers?.length) {
-    activeWallpaper = snap.wallpapers.find((w) => w.id === settings.wallpaper.activeId) ?? null;
-    if (activeWallpaper && !activeWallpaper.is_custom) {
-      wallpaperUrl = bundledStaticUrl(activeWallpaper.opfs_path) ?? wallpaperUrl;
-    }
-  }
-  return {
-    settings,
-    lists: snap?.lists ?? [],
-    tasks: snap?.tasks ?? [],
-    goal: snap?.goal ?? null,
-    quotes: snap?.quotes ?? [],
-    displayQuote: snap?.displayQuote ?? null,
-    displayMantra: snap?.displayMantra ?? null,
-    quoteDayKey: snap?.quoteDayKey ?? '',
-    wallpapers: snap?.wallpapers ?? [],
-    activeWallpaper,
-    wallpaperUrl,
-    notes: snap?.notes ?? [],
-    countdowns: snap?.countdowns ?? [],
-    stashes: snap?.stashes ?? [],
-    stashItems: snap?.stashItems ?? [],
-    groups: snap?.groups ?? [],
-    groupLinks: snap?.groupLinks ?? [],
-    blocked: snap?.blocked ?? [],
-    quickLinks: snap?.quickLinks ?? [],
-    metrics: snap?.metrics ?? [],
-    metricHistory: snap?.metricHistory ?? [],
-    metricSources: snap?.metricSources ?? [],
-    timer: snap?.timer ?? null,
-    focusStats: snap?.focusStats ?? null,
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* DB loaders                                                          */
-/* ------------------------------------------------------------------ */
-
-interface LoadedCore {
-  settings: AppSettings;
-  lists: TaskList[];
-  tasks: Task[];
-  goal: DailyGoal | null;
-  quotes: Quote[];
-  wallpapers: Wallpaper[];
-  notes: Note[];
-  countdowns: Countdown[];
-  stashes: TabStash[];
-  stashItems: TabStashItem[];
-  groups: TabGroup[];
-  groupLinks: TabGroupLink[];
-  blocked: BlockedDomain[];
-  quickLinks: QuickLink[];
-  metrics: Metric[];
-  metricHistory: MetricHistory[];
-  metricSources: MetricSource[];
-}
-
-async function loadCoreData(): Promise<LoadedCore> {
-  const settingRows = await db.query<{ key: string; value_json: string }>('SELECT key, value_json FROM settings');
-  const settings = settingsFromRows(settingRows);
-  const today = getDateKey(Date.now(), settings.profile.rolloverHour);
-  const historyCutoff = Date.now() - 45 * 86400000;
-  const [
-    lists,
-    tasks,
-    goalRows,
-    quotes,
-    wallpapers,
-    notes,
-    countdowns,
-    stashes,
-    stashItems,
-    groups,
-    groupLinks,
-    blocked,
-    quickLinks,
-    metrics,
-    metricHistory,
-    metricSources,
-  ] = await Promise.all([
-    db.query<TaskList>('SELECT * FROM task_lists ORDER BY sort_order ASC, id ASC'),
-    db.query<Task>('SELECT * FROM tasks ORDER BY sort_order ASC, id ASC'),
-    db.query<DailyGoal>('SELECT * FROM daily_goals WHERE date_key = ? ORDER BY id DESC LIMIT 1', [today]),
-    db.query<Quote>('SELECT * FROM quotes ORDER BY id ASC'),
-    db.query<Wallpaper>('SELECT * FROM wallpapers ORDER BY is_custom DESC, created_at DESC, id DESC'),
-    db.query<Note>('SELECT * FROM notes ORDER BY is_pinned DESC, updated_at DESC, id DESC'),
-    db.query<Countdown>('SELECT * FROM countdowns ORDER BY is_pinned DESC, target_at ASC, id ASC'),
-    db.query<TabStash>('SELECT * FROM tab_stashes ORDER BY created_at DESC, id DESC'),
-    db.query<TabStashItem>('SELECT * FROM tab_stash_items ORDER BY sort_order ASC, id ASC'),
-    db.query<TabGroup>('SELECT * FROM tab_groups ORDER BY sort_order ASC, id ASC'),
-    db.query<TabGroupLink>('SELECT * FROM tab_group_links ORDER BY sort_order ASC, id ASC'),
-    db.query<BlockedDomain>('SELECT * FROM blocked_domains ORDER BY id DESC'),
-    db.query<QuickLink>('SELECT * FROM quick_links ORDER BY sort_order ASC, id ASC'),
-    db.query<Metric>('SELECT * FROM metrics ORDER BY sort_order ASC, id ASC'),
-    db.query<MetricHistory>('SELECT * FROM metric_history WHERE recorded_at >= ? ORDER BY recorded_at ASC, id ASC', [
-      historyCutoff,
-    ]),
-    db.query<MetricSource>('SELECT * FROM metric_sources'),
-  ]);
-  return {
-    settings,
-    lists,
-    tasks,
-    goal: goalRows[0] ?? null,
-    quotes,
-    wallpapers,
-    notes,
-    countdowns,
-    stashes,
-    stashItems,
-    groups,
-    groupLinks,
-    blocked,
-    quickLinks,
-    metrics,
-    metricHistory,
-    metricSources,
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* Timer storage listener → audio + stats + blocker                    */
-/* ------------------------------------------------------------------ */
-
-let statsRefreshTimer: ReturnType<typeof setTimeout> | null = null;
-
-export function scheduleStatsRefresh(get: () => AppStore, delay = 400): void {
-  if (statsRefreshTimer) clearTimeout(statsRefreshTimer);
-  statsRefreshTimer = setTimeout(() => {
-    statsRefreshTimer = null;
-    void get().refreshFocusStats();
-  }, delay);
-}
-
-export function applyTimerAudio(next: TimerState, prev: TimerState | null, get: () => AppStore): void {
-  const engine = getAmbientEngine();
-  const sound = get().settings.sound;
-  const enteringFocusRun = next.phase === 'focus' && next.status === 'running' && !(prev && prev.phase === 'focus' && prev.status === 'running');
-  if (next.phase === 'focus' && next.status === 'running') {
-    if (enteringFocusRun) {
-      engine.unlock();
-      if (sound.autoPlayOnFocus) {
-        const anyMix = Object.values(sound.volumes).some((v) => v > 0.001);
-        engine.restoreFromBreak();
-        if (!anyMix) {
-          const volumes = { ...sound.volumes, rain: 0.35 };
-          engine.updateSettings({ ...sound, volumes });
-          void get().updateSetting('sound', { volumes });
-        }
-      } else if (engine.isFaded) {
-        engine.restoreFromBreak();
-      }
-    }
-  } else if (next.phase !== 'focus' && next.status === 'running') {
-    if (sound.fadeOnBreak) engine.fadeForBreak();
-  } else if (engine.isFaded) {
-    engine.restoreFromBreak();
-  }
-}
-
-function handleTimerStorageChange(next: TimerState | null, get: () => AppStore, set: (partial: Partial<AppStore>) => void): void {
-  if (!next) return;
-  const prev = get().timer;
-  if (prev && prev.updatedAt === next.updatedAt) return;
-  set({ timer: next });
-  applyTimerAudio(next, prev, get);
-  schedulePersist(get);
-  scheduleStatsRefresh(get, 300);
-  if (prev && (prev.status !== next.status || prev.phase !== next.phase)) {
-    void blockerSyncRpc()
-      .then((s) => set({ blockStatus: s }))
-      .catch(() => {});
-  }
-}
-
-async function afterSettingsChanged<K extends SettingKey>(
-  key: K,
-  prev: any,
-  next: any,
-  set: (partial: Partial<AppStore>) => void,
-  get: () => AppStore,
-): Promise<void> {
-  switch (key) {
-    case 'sound':
-      getAmbientEngine().updateSettings(next);
-      break;
-    case 'timer':
-      void get()
-        .timerSyncConfig()
-        .catch(() => {});
-      break;
-    case 'blocker':
-      void blockerSyncRpc()
-        .then((s) => set({ blockStatus: s }))
-        .catch((err) => console.warn('[nook] blocker sync failed', err));
-      break;
-    case 'weather':
-      if (next.enabled) void get().refreshWeather(true);
-      else set({ weatherError: null });
-      break;
-    case 'wallpaper':
-      await get().ensureWallpaper(false, false);
-      break;
-    case 'focusGoal':
-      await get().ensureGoal();
-      break;
-    case 'quotes':
-      if (prev?.mode !== next?.mode) await get().ensureQuote(false);
-      break;
-    case 'profile':
-      if (prev?.rolloverHour !== next?.rolloverHour) {
-        await get().refreshAll({});
-        void get().refreshFocusStats();
-      }
-      break;
-    default:
-      break;
-  }
-}
+export { applyTimerAudio, scheduleStatsRefresh };
 
 /* ------------------------------------------------------------------ */
 /* Slice                                                               */
