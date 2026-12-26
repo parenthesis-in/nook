@@ -28,6 +28,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
 
+      - name: Inject Google Analytics ID
+        if: ${{ secrets.GA_MEASUREMENT_ID != '' }}
+        env:
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const id = (process.env.GA_MEASUREMENT_ID || '').trim();
+          if (!/^G-[A-Z0-9]{6,}$/.test(id)) {
+            console.error('GA_MEASUREMENT_ID is not a valid GA4 Measurement ID (expected G-...).');
+            process.exit(1);
+          }
+          const file = 'site/js/analytics.js';
+          let source = fs.readFileSync(file, 'utf8');
+          const marker = "const GA_MEASUREMENT_ID = 'G-XXXXXXXXXX';";
+          if (!source.includes(marker)) {
+            console.error('GA Measurement ID placeholder was not found in site/js/analytics.js');
+            process.exit(1);
+          }
+          source = source.replace(marker, `const GA_MEASUREMENT_ID = '${id}';`);
+          fs.writeFileSync(file, source);
+          console.log('Google Analytics enabled for this deployment.');
+          NODE
+
       - name: Setup Pages
         uses: actions/configure-pages@v6.0.0
 
