@@ -12,6 +12,18 @@ https://github.com/user-attachments/assets/20cc0c1a-794f-4a81-9b91-e87ceed08d48
 
 The video source file is also stored in [`store/nook-install-guide.mp4`](store/nook-install-guide.mp4).
 
+## Public website
+
+The public Nook website lives in [`site/`](site/) — completely separate from the extension build. It includes the product overview, feature documentation, getting-started guide, wallpaper directory and resource hub, and is plain HTML, CSS and vanilla JavaScript.
+
+```bash
+# preview the site locally
+python3 -m http.server 4173 --directory site
+# http://localhost:4173/
+```
+
+The site also includes public policy pages — [Privacy Policy](site/pages/privacy.html), [Terms of Use](site/pages/terms.html) and [Cookie & Storage Policy](site/pages/cookies.html) — linked from every footer. Deployment is handled by `.github/workflows/pages.yml` (GitHub Pages, source: GitHub Actions). Expected URL: **https://parenthesis-in.github.io/nook/**. See [`site/README.md`](site/README.md) for architecture, content updates and one-time Pages setup.
+
 ## Quick start
 
 ```bash
@@ -80,9 +92,9 @@ How it works:
 
 - **`src/shared/vault.ts`** — PBKDF2-SHA-256 key derivation (600,000 rounds, random 128-bit salt), AES-GCM vault
   envelope with authenticated header data, key-check verifier, passphrase validation and canonical content hashing.
-- **`src/app/store/sync.ts`** — vault lifecycle (create / unlock / lock / forget / import / export) and session key
-  management. The dormant Google Drive sync helpers are kept in this file for when login and Drive sync return, but
-  startup auto-sync and seamless watchers are disabled.
+- **`src/app/store/sync.ts`** — vault lifecycle (create / unlock / lock / forget / import / export), session key
+  management and the cloud sync engine. The dormant Google Drive actions are isolated in `src/app/store/syncDrive.ts`
+  for when login and Drive sync return; startup auto-sync and seamless watchers are disabled.
 - **`src/app/drive.ts` / `src/app/googleAuth.ts`** — Drive v3 and OAuth helpers reserved for the future cloud sync
   milestone; they are not wired to any UI and no Google/Drive permissions are requested.
 - **Not included in backups:** custom wallpaper image files (stored locally in OPFS) stay on the device that uploaded
